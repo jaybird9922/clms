@@ -1,68 +1,66 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<head th:replace="~{fragments/layout :: head('Worklist')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: nav('dashboard')}"></header>
-<main class="container">
-    <h1>Welcome, <span th:text="${currentUser.fullName}">user</span></h1>
-    <p class="muted" th:text="${lab.name}">Lab</p>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('dashboard')}"></aside>
+<main class="page">
+    <header class="page-head">
+        <div>
+            <h1 th:text="${lab.name}">Lab</h1>
+            <p class="muted">
+                <span th:text="${patientCount}">0</span> patients on file<th:block
+                    th:if="${@access.can(currentUser,'VIEW_INVENTORY')}">, <span th:text="${itemCount}">0</span>
+                inventory lots</th:block>
+            </p>
+        </div>
+    </header>
 
-    <section class="tiles">
-        <a class="tile" th:href="@{/patients}">
-            <span class="num" th:text="${patientCount}">0</span><span>Patients</span>
-        </a>
-        <a class="tile" th:if="${@access.can(currentUser,'VIEW_INVENTORY')}" th:href="@{/inventory}">
-            <span class="num" th:text="${itemCount}">0</span><span>Inventory lots</span>
-        </a>
-        <th:block th:if="${showAlerts}">
-            <a class="tile warn" th:href="@{/inventory}">
-                <span class="num" th:text="${#lists.size(lowStock)}">0</span><span>Low stock (&lt; 20%)</span>
-            </a>
-            <a class="tile warn" th:href="@{/inventory}">
-                <span class="num" th:text="${#lists.size(expiringSoon)}">0</span><span>Expiring in 30 days</span>
-            </a>
-            <a class="tile danger" th:href="@{/inventory}">
-                <span class="num" th:text="${#lists.size(expired)}">0</span><span>Expired</span>
-            </a>
-        </th:block>
+    <section class="block">
+        <h2>Find a patient</h2>
+        <form class="search" th:action="@{/patients}" method="get">
+            <input name="q" placeholder="Name, email or phone" aria-label="Search patients">
+            <button class="btn">Search</button>
+            <a th:if="${@access.can(currentUser,'EDIT_PATIENTS')}" th:href="@{/patients/new}" class="btn primary">New patient</a>
+        </form>
     </section>
 
-    <section th:if="${showAlerts}" class="card">
-        <h2>Manager notifications</h2>
-        <p class="muted" th:if="${lowStock.isEmpty() and expiringSoon.isEmpty() and expired.isEmpty()}">
-            No inventory alerts.</p>
-        <ul class="alerts">
-            <li th:each="i : ${expired}" class="danger">
-                <strong>Expired:</strong> <span th:text="${i.name}"></span>
-                (lot <span th:text="${i.lotNumber}"></span>) expired
-                <span th:text="${#temporals.format(i.expirationDate, 'MMM d, yyyy')}"></span>. Do not use.
-            </li>
-            <li th:each="i : ${expiringSoon}" class="warn">
-                <strong>Expiring soon:</strong> <span th:text="${i.name}"></span>
-                (lot <span th:text="${i.lotNumber}"></span>) expires
-                <span th:text="${#temporals.format(i.expirationDate, 'MMM d, yyyy')}"></span>.
-            </li>
-            <li th:each="i : ${lowStock}" class="warn">
-                <strong>Low stock:</strong> <span th:text="${i.name}"></span> on
-                <span th:text="${i.machine}"></span> at
-                <span th:text="${i.stockPercent}"></span>% (<span th:text="${i.quantity}"></span>
-                <span th:text="${i.unit}"></span> left).
-            </li>
-        </ul>
+    <section class="block" th:if="${@access.can(currentUser,'CHECK_AVAILABILITY')}">
+        <h2>Before you collect</h2>
+        <form class="search" th:action="@{/inventory/availability}" method="get">
+            <input name="q" placeholder="Reagent, test kit or consumable" aria-label="Check availability">
+            <button class="btn">Check availability</button>
+        </form>
     </section>
 
-    <section class="card">
-        <h2>What you can do</h2>
-        <ul class="plain">
-            <li th:if="${@access.can(currentUser,'EDIT_PATIENTS')}">Create and update patient accounts</li>
-            <li th:if="${@access.can(currentUser,'DELETE_PATIENTS')}">Remove patients from the system</li>
-            <li th:if="${@access.can(currentUser,'CHECK_AVAILABILITY')}">Check reagent and kit availability before collecting a sample</li>
-            <li th:if="${@access.can(currentUser,'VIEW_INVENTORY')}">View inventory levels and expiration dates</li>
-            <li th:if="${@access.can(currentUser,'MANAGE_INVENTORY')}">Add, receive, use and remove inventory</li>
-            <li th:if="${@access.can(currentUser,'MANAGE_STAFF')}">Create staff accounts</li>
-            <li th:if="${@access.can(currentUser,'EDIT_LAB_INFO')}">Edit lab information</li>
-        </ul>
+    <section class="block" th:if="${showAlerts}">
+        <h2 th:text="${alertCount == 0 ? 'Inventory is in order' : (alertCount == 1 ? '1 inventory item needs attention' : alertCount + ' inventory items need attention')}">Inventory</h2>
+        <table class="table" th:unless="${alertCount == 0}">
+            <thead><tr><th>Status</th><th>Item</th><th>Lot</th><th>Detail</th></tr></thead>
+            <tbody>
+            <tr th:each="i : ${expired}">
+                <td><span class="status bad">Expired</span></td>
+                <td th:text="${i.name}"></td>
+                <td class="id" th:text="${i.lotNumber}"></td>
+                <td th:text="'Expired ' + ${#temporals.format(i.expirationDate, 'MMM d')} + '. Remove from use.'"></td>
+            </tr>
+            <tr th:each="i : ${expiringSoon}">
+                <td><span class="status warn">Expiring</span></td>
+                <td th:text="${i.name}"></td>
+                <td class="id" th:text="${i.lotNumber}"></td>
+                <td th:text="'Expires ' + ${#temporals.format(i.expirationDate, 'MMM d, yyyy')}"></td>
+            </tr>
+            <tr th:each="i : ${lowStock}">
+                <td><span class="status warn">Low stock</span></td>
+                <td th:text="${i.name}"></td>
+                <td class="id" th:text="${i.lotNumber}"></td>
+                <td th:text="${i.quantity} + ' ' + ${i.unit} + ' left (' + ${i.stockPercent} + '%), ' + ${i.machine}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <p><a th:href="@{/inventory}">Open inventory</a></p>
     </section>
 </main>
+</div>
 </body>
 </html>

@@ -2,8 +2,9 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Check Availability')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: nav('availability')}"></header>
-<main class="container">
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('availability')}"></aside>
+<main class="page">
     <h1>Check availability before collecting a sample</h1>
     <form class="search" th:action="@{/inventory/availability}" method="get">
         <input name="q" th:value="${q}" placeholder="Reagent, test kit or consumable name">
@@ -15,18 +16,19 @@
         <tbody>
         <tr th:each="i : ${items}">
             <td th:text="${i.name}"></td>
-            <td><code th:text="${i.lotNumber}"></code></td>
+            <td><span class="id" th:text="${i.lotNumber}"></span></td>
             <td th:text="${i.quantity} + ' ' + ${i.unit}"></td>
             <td th:text="${#temporals.format(i.expirationDate, 'MM/dd/yyyy')}"></td>
             <td>
-                <span class="chip ok" th:if="${i.available}">Available</span>
-                <span class="chip danger" th:if="${i.expired}">Expired, do not use</span>
-                <span class="chip danger" th:if="${!i.expired and i.quantity == 0}">Out of stock</span>
+                <span class="status ok" th:if="${i.available}">Available</span>
+                <span class="status bad" th:if="${i.expired}">Expired, do not use</span>
+                <span class="status bad" th:if="${!i.expired and i.quantity == 0}">Out of stock</span>
             </td>
         </tr>
         <tr th:if="${items.isEmpty()}"><td colspan="5" class="muted center">No matching items in inventory.</td></tr>
         </tbody>
     </table>
 </main>
+</div>
 </body>
 </html>

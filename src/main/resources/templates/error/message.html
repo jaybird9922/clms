@@ -2,13 +2,15 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head(${title})}"></head>
 <body>
-<header th:replace="~{fragments/layout :: nav('')}"></header>
-<main class="container narrow">
-    <div class="card center">
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('')}"></aside>
+<main class="page">
+    <div class="block">
         <h1 th:text="${title}">Error</h1>
         <p th:text="${message}"></p>
         <a th:href="@{/}" class="btn primary">Back to dashboard</a>
     </div>
 </main>
+</div>
 </body>
 </html>

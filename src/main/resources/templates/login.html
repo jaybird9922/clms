@@ -1,23 +1,23 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Sign in')}"></head>
-<body class="login-page">
-<main class="login-card">
-    <div class="brand big"><span class="logo">CL</span>CLMS</div>
+<body class="signin">
+<main class="signin-box">
+    <p class="wordmark">CLMS</p>
     <h1 th:text="${lab.name} ?: 'Clinical Laboratory Management System'">Lab</h1>
-    <p class="muted">Clinical Laboratory Management System · MVP 1</p>
-    <div class="alert error" th:if="${error}" th:text="${error}"></div>
-    <form th:action="@{/login}" method="post">
-        <label for="userId">Sign in as</label>
+    <p class="muted" th:if="${lab.workingHours}" th:text="'Open ' + ${lab.workingHours}"></p>
+    <p class="notice bad" th:if="${error}" th:text="${error}" role="alert"></p>
+    <form th:action="@{/login}" method="post" class="form">
+        <label for="userId">Staff account</label>
         <select id="userId" name="userId" required>
-            <option value="">Select your staff account…</option>
+            <option value="">Choose your account</option>
             <option th:each="u : ${accounts}" th:value="${u.id}"
-                    th:text="${u.fullName} + ' — ' + ${u.role.displayName}"></option>
+                    th:text="${u.fullName} + ' (' + ${u.role.displayName} + ')'"></option>
         </select>
-        <button class="btn primary wide">Sign in</button>
+        <button class="btn primary">Sign in</button>
     </form>
-    <p class="note">MVP 1 uses account selection. Passwords, lockout after 5 attempts and
-        manager unlock are scheduled for MVP 2.</p>
+    <p class="fine">This version signs you in by account. Passwords and account lockout
+        arrive in the next release.</p>
 </main>
 </body>
 </html>

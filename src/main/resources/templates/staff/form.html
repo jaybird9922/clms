@@ -2,10 +2,11 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('New Account')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: nav('staff')}"></header>
-<main class="container narrow">
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('staff')}"></aside>
+<main class="page">
     <h1>Create user account</h1>
-    <form class="card form" th:action="@{/staff/new}" th:object="${account}" method="post">
+    <form class="form" th:action="@{/staff/new}" th:object="${account}" method="post">
         <label>Full name <input th:field="*{fullName}"></label>
         <p class="field-error" th:errors="*{fullName}"></p>
         <label>Username <input th:field="*{username}" placeholder="e.g. jdoe"></label>
@@ -25,5 +26,6 @@
         </div>
     </form>
 </main>
+</div>
 </body>
 </html>

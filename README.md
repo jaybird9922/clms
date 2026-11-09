@@ -41,6 +41,14 @@ To reset it: `docker compose down -v`.
 | Tara Technician | Laboratory Technician | Edit patients, view inventory; delete is blocked |
 | Chris Cashier | Cashier | Patients only |
 
+## Visual design
+
+Colors follow blood-collection tube caps, the color code lab staff already know:
+lavender for primary actions, red for expired or destructive, gold for low stock or
+expiring, green for ready. Status markers are drawn as small tube caps. The typeface is
+Atkinson Hyperlegible (self-hosted, SIL OFL), chosen because it keeps 0/O and 1/l/I
+distinct in patient IDs and lot numbers.
+
 ## Architecture
 
 Client-server web application with a three-layer backend.

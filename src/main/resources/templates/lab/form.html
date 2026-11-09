@@ -2,10 +2,11 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Edit Lab Info')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: nav('lab')}"></header>
-<main class="container narrow">
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('lab')}"></aside>
+<main class="page">
     <h1>Edit laboratory information</h1>
-    <form class="card form" th:action="@{/lab/edit}" th:object="${lab}" method="post">
+    <form class="form" th:action="@{/lab/edit}" th:object="${lab}" method="post">
         <label>Name <input th:field="*{name}"></label>
         <p class="field-error" th:errors="*{name}"></p>
         <label>Website <input th:field="*{website}"></label>
@@ -23,5 +24,6 @@
         </div>
     </form>
 </main>
+</div>
 </body>
 </html>

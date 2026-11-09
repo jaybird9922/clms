@@ -2,21 +2,22 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head(${patient.fullName})}"></head>
 <body>
-<header th:replace="~{fragments/layout :: nav('patients')}"></header>
-<main class="container">
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('patients')}"></aside>
+<main class="page">
     <div th:replace="~{fragments/layout :: flash}"></div>
     <div class="page-head">
-        <h1><span th:text="${patient.fullName}"></span> <code th:text="${patient.patientCode}"></code></h1>
+        <h1><span th:text="${patient.fullName}"></span> <span class="id" th:text="${patient.patientCode}"></span></h1>
         <div class="row">
             <a th:if="${@access.can(currentUser,'EDIT_PATIENTS')}" th:href="@{/patients/{id}/edit(id=${patient.id})}" class="btn primary">Edit</a>
             <form th:if="${@access.can(currentUser,'DELETE_PATIENTS')}" th:action="@{/patients/{id}/delete(id=${patient.id})}"
                   method="post" onsubmit="return confirm('Remove this patient from the system?');">
-                <button class="btn danger">Delete</button>
+                <button class="btn bad">Delete</button>
             </form>
         </div>
     </div>
     <div class="grid2">
-        <div class="card">
+        <div class="block">
             <h2>Personal</h2>
             <dl class="details">
                 <dt>Date of birth</dt><dd th:text="${#temporals.format(patient.dateOfBirth, 'MMMM d, yyyy')} + ' (age ' + ${patient.age} + ')'"></dd>
@@ -26,17 +27,18 @@
                 <dt>Email</dt><dd th:text="${patient.email} ?: '—'"></dd>
             </dl>
         </div>
-        <div class="card">
+        <div class="block">
             <h2>Insurance</h2>
             <dl class="details">
                 <dt>Provider</dt><dd th:text="${patient.insuranceProvider}"></dd>
                 <dt>Policy number</dt><dd th:text="${patient.insurancePolicyNumber}"></dd>
             </dl>
-            <p class="muted small">Created <span th:text="${#temporals.format(patient.createdAt, 'MMM d, yyyy h:mm a')}"></span>
-                · Updated <span th:text="${#temporals.format(patient.updatedAt, 'MMM d, yyyy h:mm a')}"></span></p>
+            <p class="fine">Record created <span th:text="${#temporals.format(patient.createdAt, 'MMM d, yyyy')}"></span>,
+                last changed <span th:text="${#temporals.format(patient.updatedAt, 'MMM d, yyyy h:mm a')}"></span>.</p>
         </div>
     </div>
-    <p><a th:href="@{/patients}">← Back to patients</a></p>
+    <p><a th:href="@{/patients}">Back to patients</a></p>
 </main>
+</div>
 </body>
 </html>

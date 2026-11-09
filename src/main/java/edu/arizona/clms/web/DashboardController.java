@@ -32,9 +32,13 @@ public class DashboardController {
         boolean manager = Permission.MANAGE_INVENTORY.allows(me.getRole());
         model.addAttribute("showAlerts", manager);
         if (manager) {
-            model.addAttribute("lowStock", inventory.lowStock());
-            model.addAttribute("expiringSoon", inventory.expiringSoon());
-            model.addAttribute("expired", inventory.expired());
+            var low = inventory.lowStock();
+            var soon = inventory.expiringSoon();
+            var expired = inventory.expired();
+            model.addAttribute("lowStock", low);
+            model.addAttribute("expiringSoon", soon);
+            model.addAttribute("expired", expired);
+            model.addAttribute("alertCount", low.size() + soon.size() + expired.size());
         }
         return "dashboard";
     }

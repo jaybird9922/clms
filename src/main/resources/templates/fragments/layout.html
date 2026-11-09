@@ -3,38 +3,36 @@
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${title} + ' · CLMS'">CLMS</title>
+    <title th:text="${title} + ' – CLMS'">CLMS</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
 
-<header th:fragment="nav(active)" class="topbar">
-    <div class="brand"><span class="logo">CL</span>CLMS</div>
+<aside th:fragment="nav(active)" class="rail">
+    <a class="wordmark" th:href="@{/}">CLMS</a>
     <nav>
-        <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'on'">Dashboard</a>
+        <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'on'">Worklist</a>
         <a th:href="@{/patients}" th:classappend="${active == 'patients'} ? 'on'">Patients</a>
+        <a th:if="${@access.can(currentUser,'CHECK_AVAILABILITY')}" th:href="@{/inventory/availability}"
+           th:classappend="${active == 'availability'} ? 'on'">Check availability</a>
         <a th:if="${@access.can(currentUser,'VIEW_INVENTORY')}" th:href="@{/inventory}"
            th:classappend="${active == 'inventory'} ? 'on'">Inventory</a>
-        <a th:if="${@access.can(currentUser,'CHECK_AVAILABILITY')}" th:href="@{/inventory/availability}"
-           th:classappend="${active == 'availability'} ? 'on'">Check Availability</a>
         <a th:if="${@access.can(currentUser,'MANAGE_STAFF')}" th:href="@{/staff}"
-           th:classappend="${active == 'staff'} ? 'on'">Staff</a>
-        <a th:href="@{/lab}" th:classappend="${active == 'lab'} ? 'on'">Lab Info</a>
+           th:classappend="${active == 'staff'} ? 'on'">Staff accounts</a>
         <a th:if="${@access.can(currentUser,'VIEW_ACTIVITY_LOG')}" th:href="@{/activity}"
-           th:classappend="${active == 'activity'} ? 'on'">Activity Log</a>
+           th:classappend="${active == 'activity'} ? 'on'">Activity log</a>
+        <a th:href="@{/lab}" th:classappend="${active == 'lab'} ? 'on'">Lab information</a>
     </nav>
     <div class="who" th:if="${currentUser != null}">
-        <div>
-            <strong th:text="${currentUser.fullName}">Name</strong>
-            <span class="role" th:text="${currentUser.role.displayName}">Role</span>
-        </div>
-        <form th:action="@{/logout}" method="post"><button class="btn ghost small">Sign out</button></form>
+        <strong th:text="${currentUser.fullName}">Name</strong>
+        <span th:text="${currentUser.role.displayName}">Role</span>
+        <form th:action="@{/logout}" method="post"><button class="linkish">Sign out</button></form>
     </div>
-</header>
+</aside>
 
 <div th:fragment="flash">
-    <div class="alert success" th:if="${success}" th:text="${success}"></div>
-    <div class="alert error" th:if="${error}" th:text="${error}"></div>
+    <p class="notice ok" th:if="${success}" th:text="${success}" role="status"></p>
+    <p class="notice bad" th:if="${error}" th:text="${error}" role="alert"></p>
 </div>
 
 </body>

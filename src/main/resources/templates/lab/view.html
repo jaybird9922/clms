@@ -2,14 +2,15 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Lab Info')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: nav('lab')}"></header>
-<main class="container">
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('lab')}"></aside>
+<main class="page">
     <div th:replace="~{fragments/layout :: flash}"></div>
     <div class="page-head">
         <h1>Laboratory information</h1>
         <a th:if="${@access.can(currentUser,'EDIT_LAB_INFO')}" th:href="@{/lab/edit}" class="btn primary">Edit</a>
     </div>
-    <div class="card">
+    <div class="block">
         <dl class="details">
             <dt>Name</dt><dd th:text="${lab.name}"></dd>
             <dt>Website</dt><dd><a th:href="${lab.website}" th:text="${lab.website}"></a></dd>
@@ -20,5 +21,6 @@
         </dl>
     </div>
 </main>
+</div>
 </body>
 </html>

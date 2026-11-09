@@ -2,12 +2,13 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Patients')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: nav('patients')}"></header>
-<main class="container">
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('patients')}"></aside>
+<main class="page">
     <div th:replace="~{fragments/layout :: flash}"></div>
     <div class="page-head">
         <h1>Patients</h1>
-        <a th:if="${@access.can(currentUser,'EDIT_PATIENTS')}" th:href="@{/patients/new}" class="btn primary">+ New patient</a>
+        <a th:if="${@access.can(currentUser,'EDIT_PATIENTS')}" th:href="@{/patients/new}" class="btn primary">New patient</a>
     </div>
     <form class="search" th:action="@{/patients}" method="get">
         <input name="q" th:value="${q}" placeholder="Search by name, email or phone">
@@ -18,7 +19,7 @@
         <thead><tr><th>ID</th><th>Name</th><th>DOB / Age</th><th>Phone</th><th>Insurance</th><th></th></tr></thead>
         <tbody>
         <tr th:each="p : ${patients}">
-            <td><code th:text="${p.patientCode}"></code></td>
+            <td><span class="id" th:text="${p.patientCode}"></span></td>
             <td><a th:href="@{/patients/{id}(id=${p.id})}" th:text="${p.lastName} + ', ' + ${p.firstName}"></a></td>
             <td th:text="${#temporals.format(p.dateOfBirth, 'MM/dd/yyyy')} + ' (' + ${p.age} + ')'"></td>
             <td th:text="${p.phone}"></td>
@@ -29,5 +30,6 @@
         </tbody>
     </table>
 </main>
+</div>
 </body>
 </html>

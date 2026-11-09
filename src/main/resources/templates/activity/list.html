@@ -2,8 +2,9 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Activity Log')}"></head>
 <body>
-<header th:replace="~{fragments/layout :: nav('activity')}"></header>
-<main class="container wide">
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('activity')}"></aside>
+<main class="page">
     <h1>Activity log</h1>
     <p class="muted">Most recent 200 transactions.</p>
     <table class="table">
@@ -11,12 +12,13 @@
         <tbody>
         <tr th:each="e : ${entries}">
             <td th:text="${#temporals.format(e.loggedAt, 'MM/dd/yyyy h:mm:ss a')}"></td>
-            <td><code th:text="${e.username}"></code></td>
-            <td><span class="chip" th:text="${e.action}"></span></td>
+            <td><span class="id" th:text="${e.username}"></span></td>
+            <td><span class="tag" th:text="${e.action}"></span></td>
             <td th:text="${e.details}"></td>
         </tr>
         </tbody>
     </table>
 </main>
+</div>
 </body>
 </html>
