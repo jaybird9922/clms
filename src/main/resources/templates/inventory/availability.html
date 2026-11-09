@@ -20,9 +20,9 @@
             <td th:text="${i.quantity} + ' ' + ${i.unit}"></td>
             <td th:text="${#temporals.format(i.expirationDate, 'MM/dd/yyyy')}"></td>
             <td>
-                <span class="status ok" th:if="${i.available}">Available</span>
-                <span class="status bad" th:if="${i.expired}">Expired, do not use</span>
-                <span class="status bad" th:if="${!i.expired and i.quantity == 0}">Out of stock</span>
+                <span class="status" th:if="${i.available}">Available</span>
+                <span class="status" th:if="${i.expired}">Expired, do not use</span>
+                <span class="status" th:if="${!i.expired and i.quantity == 0}">Out of stock</span>
             </td>
         </tr>
         <tr th:if="${items.isEmpty()}"><td colspan="5" class="muted center">No matching items in inventory.</td></tr>

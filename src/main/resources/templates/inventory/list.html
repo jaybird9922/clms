@@ -14,21 +14,19 @@
         <thead><tr><th>Item</th><th>Lot</th><th>Stock</th><th>Expires</th><th>Status</th>
             <th th:if="${@access.can(currentUser,'MANAGE_INVENTORY')}">Actions</th></tr></thead>
         <tbody>
-        <tr th:each="i : ${items}" th:classappend="${i.expired} ? 'row-danger'">
-            <td><strong th:text="${i.name}"></strong>
+        <tr th:each="i : ${items}">
+            <td><span th:text="${i.name}"></span>
                 <div class="fine" th:text="${i.type.displayName} + (${i.machine} != null and ${i.machine} != '' ? ', ' + ${i.machine} : '')"></div></td>
             <td><span class="id" th:text="${i.lotNumber}"></span></td>
             <td>
-                <div class="bar"><span th:style="'width:' + ${i.stockPercent > 100 ? 100 : i.stockPercent} + '%'"
-                                       th:classappend="${i.lowStock} ? 'low'"></span></div>
-                <small th:text="${i.quantity} + ' / ' + ${i.fullStockLevel} + ' ' + ${i.unit} + ' (' + ${i.stockPercent} + '%)'"></small>
+                <span th:text="${i.quantity} + ' / ' + ${i.fullStockLevel} + ' ' + ${i.unit} + ' (' + ${i.stockPercent} + '%)'"></span>
             </td>
             <td th:text="${#temporals.format(i.expirationDate, 'MM/dd/yyyy')}"></td>
             <td>
-                <span class="status bad" th:if="${i.expired}">Expired</span>
-                <span class="status warn" th:if="${i.expiringSoon}">Expiring</span>
-                <span class="status warn" th:if="${i.lowStock}">Low stock</span>
-                <span class="status ok" th:if="${!i.expired and !i.expiringSoon and !i.lowStock}">Ready</span>
+                <span class="status" th:if="${i.expired}">Expired</span>
+                <span class="status" th:if="${i.expiringSoon}">Expiring</span>
+                <span class="status" th:if="${i.lowStock}">Low stock</span>
+                <span class="status" th:if="${!i.expired and !i.expiringSoon and !i.lowStock}">Ready</span>
             </td>
             <td th:if="${@access.can(currentUser,'MANAGE_INVENTORY')}" class="actions-cell">
                 <form th:action="@{/inventory/{id}/receive(id=${i.id})}" method="post" class="inline">
@@ -40,7 +38,7 @@
                     <summary>Remove lot</summary>
                     <form th:action="@{/inventory/{id}/remove(id=${i.id})}" method="post" class="inline">
                         <input name="reason" placeholder="Reason" aria-label="Removal reason" required>
-                        <button class="btn bad small">Remove</button>
+                        <button class="btn small">Remove</button>
                     </form>
                 </details>
             </td>

@@ -12,7 +12,7 @@
             <a th:if="${@access.can(currentUser,'EDIT_PATIENTS')}" th:href="@{/patients/{id}/edit(id=${patient.id})}" class="btn primary">Edit</a>
             <form th:if="${@access.can(currentUser,'DELETE_PATIENTS')}" th:action="@{/patients/{id}/delete(id=${patient.id})}"
                   method="post" onsubmit="return confirm('Remove this patient from the system?');">
-                <button class="btn bad">Delete</button>
+                <button class="btn">Delete</button>
             </form>
         </div>
     </div>

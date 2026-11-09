@@ -39,19 +39,19 @@
             <thead><tr><th>Status</th><th>Item</th><th>Lot</th><th>Detail</th></tr></thead>
             <tbody>
             <tr th:each="i : ${expired}">
-                <td><span class="status bad">Expired</span></td>
+                <td><span class="status">Expired</span></td>
                 <td th:text="${i.name}"></td>
                 <td class="id" th:text="${i.lotNumber}"></td>
                 <td th:text="'Expired ' + ${#temporals.format(i.expirationDate, 'MMM d')} + '. Remove from use.'"></td>
             </tr>
             <tr th:each="i : ${expiringSoon}">
-                <td><span class="status warn">Expiring</span></td>
+                <td><span class="status">Expiring</span></td>
                 <td th:text="${i.name}"></td>
                 <td class="id" th:text="${i.lotNumber}"></td>
                 <td th:text="'Expires ' + ${#temporals.format(i.expirationDate, 'MMM d, yyyy')}"></td>
             </tr>
             <tr th:each="i : ${lowStock}">
-                <td><span class="status warn">Low stock</span></td>
+                <td><span class="status">Low stock</span></td>
                 <td th:text="${i.name}"></td>
                 <td class="id" th:text="${i.lotNumber}"></td>
                 <td th:text="${i.quantity} + ' ' + ${i.unit} + ' left (' + ${i.stockPercent} + '%), ' + ${i.machine}"></td>

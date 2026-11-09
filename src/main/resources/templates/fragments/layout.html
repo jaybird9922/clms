@@ -24,7 +24,7 @@
         <a th:href="@{/lab}" th:classappend="${active == 'lab'} ? 'on'">Lab information</a>
     </nav>
     <div class="who" th:if="${currentUser != null}">
-        <strong th:text="${currentUser.fullName}">Name</strong>
+        <span class="name" th:text="${currentUser.fullName}">Name</span>
         <span th:text="${currentUser.role.displayName}">Role</span>
         <form th:action="@{/logout}" method="post"><button class="linkish">Sign out</button></form>
     </div>
