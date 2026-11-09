@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inventory')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('inventory')}"></header>
+<main class="container wide">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <h1>Inventory</h1>
+        <a th:if="${@access.can(currentUser,'MANAGE_INVENTORY')}" th:href="@{/inventory/new}" class="btn primary">+ Add item</a>
+    </div>
+    <table class="table">
+        <thead><tr><th>Item</th><th>Type</th><th>Lot</th><th>Machine</th><th>Stock</th><th>Expires</th><th>Status</th>
+            <th th:if="${@access.can(currentUser,'MANAGE_INVENTORY')}">Actions</th></tr></thead>
+        <tbody>
+        <tr th:each="i : ${items}" th:classappend="${i.expired} ? 'row-danger'">
+            <td><strong th:text="${i.name}"></strong></td>
+            <td th:text="${i.type.displayName}"></td>
+            <td><code th:text="${i.lotNumber}"></code></td>
+            <td th:text="${i.machine}"></td>
+            <td>
+                <div class="bar"><span th:style="'width:' + ${i.stockPercent > 100 ? 100 : i.stockPercent} + '%'"
+                                       th:classappend="${i.lowStock} ? 'low'"></span></div>
+                <small th:text="${i.quantity} + ' / ' + ${i.fullStockLevel} + ' ' + ${i.unit} + ' (' + ${i.stockPercent} + '%)'"></small>
+            </td>
+            <td th:text="${#temporals.format(i.expirationDate, 'MM/dd/yyyy')}"></td>
+            <td>
+                <span class="chip danger" th:if="${i.expired}">Expired</span>
+                <span class="chip warn" th:if="${i.expiringSoon}">Expires ≤ 30d</span>
+                <span class="chip warn" th:if="${i.lowStock}">Low stock</span>
+                <span class="chip ok" th:if="${!i.expired and !i.expiringSoon and !i.lowStock}">OK</span>
+            </td>
+            <td th:if="${@access.can(currentUser,'MANAGE_INVENTORY')}" class="actions-cell">
+                <form th:action="@{/inventory/{id}/receive(id=${i.id})}" method="post" class="inline">
+                    <input type="number" name="amount" min="1" placeholder="qty" required>
+                    <button class="btn small">Receive</button>
+                </form>
+                <form th:action="@{/inventory/{id}/use(id=${i.id})}" method="post" class="inline">
+                    <input type="number" name="amount" min="1" placeholder="qty" required>
+                    <button class="btn small">Use</button>
+                </form>
+                <form th:action="@{/inventory/{id}/remove(id=${i.id})}" method="post" class="inline">
+                    <input name="reason" placeholder="reason" required>
+                    <button class="btn danger small">Remove</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

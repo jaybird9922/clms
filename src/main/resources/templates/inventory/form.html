@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Add Inventory')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('inventory')}"></header>
+<main class="container narrow">
+    <h1>Add inventory item</h1>
+    <form class="card form" th:action="@{/inventory/new}" th:object="${item}" method="post">
+        <label>Name <input th:field="*{name}"></label><p class="field-error" th:errors="*{name}"></p>
+        <div class="grid2">
+            <div><label>Type
+                <select th:field="*{type}">
+                    <option value="">Select…</option>
+                    <option th:each="t : ${types}" th:value="${t}" th:text="${t.displayName}"></option>
+                </select></label><p class="field-error" th:errors="*{type}"></p></div>
+            <div><label>Lot number <input th:field="*{lotNumber}"></label><p class="field-error" th:errors="*{lotNumber}"></p></div>
+            <div><label>Machine / analyzer <input th:field="*{machine}"></label></div>
+            <div><label>Unit <input th:field="*{unit}" placeholder="vials, kits, boxes…"></label><p class="field-error" th:errors="*{unit}"></p></div>
+            <div><label>Quantity on hand <input type="number" th:field="*{quantity}"></label><p class="field-error" th:errors="*{quantity}"></p></div>
+            <div><label>Full-stock level <input type="number" th:field="*{fullStockLevel}"></label><p class="field-error" th:errors="*{fullStockLevel}"></p></div>
+            <div><label>Expiration date <input type="date" th:field="*{expirationDate}"></label><p class="field-error" th:errors="*{expirationDate}"></p></div>
+        </div>
+        <p class="note">Low-stock alerts fire below 20% of the full-stock level.</p>
+        <div class="actions">
+            <a th:href="@{/inventory}" class="btn ghost">Cancel</a>
+            <button class="btn primary">Add item</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit Lab Info')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('lab')}"></header>
+<main class="container narrow">
+    <h1>Edit laboratory information</h1>
+    <form class="card form" th:action="@{/lab/edit}" th:object="${lab}" method="post">
+        <label>Name <input th:field="*{name}"></label>
+        <p class="field-error" th:errors="*{name}"></p>
+        <label>Website <input th:field="*{website}"></label>
+        <label>Address <input th:field="*{address}"></label>
+        <p class="field-error" th:errors="*{address}"></p>
+        <label>Owner <input th:field="*{owner}"></label>
+        <p class="field-error" th:errors="*{owner}"></p>
+        <label>Phone <input th:field="*{phone}"></label>
+        <p class="field-error" th:errors="*{phone}"></p>
+        <label>Working hours <input th:field="*{workingHours}"></label>
+        <p class="field-error" th:errors="*{workingHours}"></p>
+        <div class="actions">
+            <a th:href="@{/lab}" class="btn ghost">Cancel</a>
+            <button class="btn primary">Save</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

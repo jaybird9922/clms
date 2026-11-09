@@ -1,0 +1,21 @@
+package edu.arizona.clms.service;
+
+import edu.arizona.clms.model.UserAccount;
+import org.springframework.stereotype.Component;
+
+/** Exposed to templates as ${@access} so the UI hides what a role cannot do. */
+@Component("access")
+public class AccessPolicy {
+
+    public boolean can(UserAccount user, String permission) {
+        return user != null && Permission.valueOf(permission).allows(user.getRole());
+    }
+
+    public void require(UserAccount user, Permission permission) {
+        if (user == null || !permission.allows(user.getRole())) {
+            String role = user == null ? "Anonymous" : user.getRole().getDisplayName();
+            throw new AccessDeniedException(role + " is not allowed to " +
+                    permission.name().toLowerCase().replace('_', ' ') + ".");
+        }
+    }
+}

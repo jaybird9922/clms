@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${patient.id == null ? 'New Patient' : 'Edit Patient'})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('patients')}"></header>
+<main class="container narrow">
+    <h1 th:text="${patient.id == null} ? 'New patient' : 'Edit patient'">Patient</h1>
+    <form class="card form" method="post" th:object="${patient}"
+          th:action="${patient.id == null} ? @{/patients/new} : @{/patients/{id}/edit(id=${patient.id})}">
+        <h2>Personal</h2>
+        <div class="grid2">
+            <div><label>First name <input th:field="*{firstName}"></label><p class="field-error" th:errors="*{firstName}"></p></div>
+            <div><label>Last name <input th:field="*{lastName}"></label><p class="field-error" th:errors="*{lastName}"></p></div>
+            <div><label>Date of birth <input type="date" th:field="*{dateOfBirth}"></label><p class="field-error" th:errors="*{dateOfBirth}"></p></div>
+            <div><label>Gender
+                <select th:field="*{gender}">
+                    <option value="">—</option><option>Female</option><option>Male</option><option>Other</option>
+                </select></label></div>
+        </div>
+        <label>Address <input th:field="*{address}"></label><p class="field-error" th:errors="*{address}"></p>
+        <div class="grid2">
+            <div><label>Phone <input th:field="*{phone}"></label><p class="field-error" th:errors="*{phone}"></p></div>
+            <div><label>Email <input type="email" th:field="*{email}"></label><p class="field-error" th:errors="*{email}"></p></div>
+        </div>
+        <h2>Insurance</h2>
+        <div class="grid2">
+            <div><label>Insurance provider <input th:field="*{insuranceProvider}"></label><p class="field-error" th:errors="*{insuranceProvider}"></p></div>
+            <div><label>Policy number <input th:field="*{insurancePolicyNumber}"></label><p class="field-error" th:errors="*{insurancePolicyNumber}"></p></div>
+        </div>
+        <div class="actions">
+            <a th:href="${patient.id == null} ? @{/patients} : @{/patients/{id}(id=${patient.id})}" class="btn ghost">Cancel</a>
+            <button class="btn primary">Save patient</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

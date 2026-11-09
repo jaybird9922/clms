@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('dashboard')}"></header>
+<main class="container">
+    <h1>Welcome, <span th:text="${currentUser.fullName}">user</span></h1>
+    <p class="muted" th:text="${lab.name}">Lab</p>
+
+    <section class="tiles">
+        <a class="tile" th:href="@{/patients}">
+            <span class="num" th:text="${patientCount}">0</span><span>Patients</span>
+        </a>
+        <a class="tile" th:if="${@access.can(currentUser,'VIEW_INVENTORY')}" th:href="@{/inventory}">
+            <span class="num" th:text="${itemCount}">0</span><span>Inventory lots</span>
+        </a>
+        <th:block th:if="${showAlerts}">
+            <a class="tile warn" th:href="@{/inventory}">
+                <span class="num" th:text="${#lists.size(lowStock)}">0</span><span>Low stock (&lt; 20%)</span>
+            </a>
+            <a class="tile warn" th:href="@{/inventory}">
+                <span class="num" th:text="${#lists.size(expiringSoon)}">0</span><span>Expiring in 30 days</span>
+            </a>
+            <a class="tile danger" th:href="@{/inventory}">
+                <span class="num" th:text="${#lists.size(expired)}">0</span><span>Expired</span>
+            </a>
+        </th:block>
+    </section>
+
+    <section th:if="${showAlerts}" class="card">
+        <h2>Manager notifications</h2>
+        <p class="muted" th:if="${lowStock.isEmpty() and expiringSoon.isEmpty() and expired.isEmpty()}">
+            No inventory alerts.</p>
+        <ul class="alerts">
+            <li th:each="i : ${expired}" class="danger">
+                <strong>Expired:</strong> <span th:text="${i.name}"></span>
+                (lot <span th:text="${i.lotNumber}"></span>) expired
+                <span th:text="${#temporals.format(i.expirationDate, 'MMM d, yyyy')}"></span>. Do not use.
+            </li>
+            <li th:each="i : ${expiringSoon}" class="warn">
+                <strong>Expiring soon:</strong> <span th:text="${i.name}"></span>
+                (lot <span th:text="${i.lotNumber}"></span>) expires
+                <span th:text="${#temporals.format(i.expirationDate, 'MMM d, yyyy')}"></span>.
+            </li>
+            <li th:each="i : ${lowStock}" class="warn">
+                <strong>Low stock:</strong> <span th:text="${i.name}"></span> on
+                <span th:text="${i.machine}"></span> at
+                <span th:text="${i.stockPercent}"></span>% (<span th:text="${i.quantity}"></span>
+                <span th:text="${i.unit}"></span> left).
+            </li>
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2>What you can do</h2>
+        <ul class="plain">
+            <li th:if="${@access.can(currentUser,'EDIT_PATIENTS')}">Create and update patient accounts</li>
+            <li th:if="${@access.can(currentUser,'DELETE_PATIENTS')}">Remove patients from the system</li>
+            <li th:if="${@access.can(currentUser,'CHECK_AVAILABILITY')}">Check reagent and kit availability before collecting a sample</li>
+            <li th:if="${@access.can(currentUser,'VIEW_INVENTORY')}">View inventory levels and expiration dates</li>
+            <li th:if="${@access.can(currentUser,'MANAGE_INVENTORY')}">Add, receive, use and remove inventory</li>
+            <li th:if="${@access.can(currentUser,'MANAGE_STAFF')}">Create staff accounts</li>
+            <li th:if="${@access.can(currentUser,'EDIT_LAB_INFO')}">Edit lab information</li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

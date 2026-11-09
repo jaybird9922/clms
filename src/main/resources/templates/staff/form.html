@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('New Account')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('staff')}"></header>
+<main class="container narrow">
+    <h1>Create user account</h1>
+    <form class="card form" th:action="@{/staff/new}" th:object="${account}" method="post">
+        <label>Full name <input th:field="*{fullName}"></label>
+        <p class="field-error" th:errors="*{fullName}"></p>
+        <label>Username <input th:field="*{username}" placeholder="e.g. jdoe"></label>
+        <p class="field-error" th:errors="*{username}"></p>
+        <label>Email <input type="email" th:field="*{email}"></label>
+        <p class="field-error" th:errors="*{email}"></p>
+        <label>Role
+            <select th:field="*{role}">
+                <option value="">Select a role…</option>
+                <option th:each="r : ${roles}" th:value="${r}" th:text="${r.displayName}"></option>
+            </select>
+        </label>
+        <p class="field-error" th:errors="*{role}"></p>
+        <div class="actions">
+            <a th:href="@{/staff}" class="btn ghost">Cancel</a>
+            <button class="btn primary">Create account</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

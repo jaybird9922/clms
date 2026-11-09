@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Lab Info')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('lab')}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <h1>Laboratory information</h1>
+        <a th:if="${@access.can(currentUser,'EDIT_LAB_INFO')}" th:href="@{/lab/edit}" class="btn primary">Edit</a>
+    </div>
+    <div class="card">
+        <dl class="details">
+            <dt>Name</dt><dd th:text="${lab.name}"></dd>
+            <dt>Website</dt><dd><a th:href="${lab.website}" th:text="${lab.website}"></a></dd>
+            <dt>Address</dt><dd th:text="${lab.address}"></dd>
+            <dt>Owner</dt><dd th:text="${lab.owner}"></dd>
+            <dt>Phone</dt><dd th:text="${lab.phone}"></dd>
+            <dt>Working hours</dt><dd th:text="${lab.workingHours}"></dd>
+        </dl>
+    </div>
+</main>
+</body>
+</html>

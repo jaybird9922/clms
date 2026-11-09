@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Staff')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav('staff')}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <h1>User accounts</h1>
+        <a th:href="@{/staff/new}" class="btn primary">+ New account</a>
+    </div>
+    <table class="table">
+        <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Email</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="u : ${users}" th:classappend="${!u.active} ? 'dim'">
+            <td th:text="${u.fullName}"></td>
+            <td><code th:text="${u.username}"></code></td>
+            <td><span class="chip" th:text="${u.role.displayName}"></span></td>
+            <td th:text="${u.email}"></td>
+            <td th:text="${u.active} ? 'Active' : 'Inactive'"></td>
+            <td class="right">
+                <form th:if="${u.id != currentUser.id}" th:action="@{/staff/{id}/toggle(id=${u.id})}" method="post">
+                    <button class="btn ghost small" th:text="${u.active} ? 'Deactivate' : 'Activate'"></button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
