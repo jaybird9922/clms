@@ -3,7 +3,6 @@ package edu.arizona.clms.web;
 import edu.arizona.clms.config.SessionAuthInterceptor;
 import edu.arizona.clms.model.UserAccount;
 import edu.arizona.clms.service.ActivityLogService;
-import edu.arizona.clms.service.LabInfoService;
 import edu.arizona.clms.service.UserAccountService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -20,19 +19,16 @@ import java.util.Optional;
 public class AuthController {
 
     private final UserAccountService users;
-    private final LabInfoService lab;
     private final ActivityLogService log;
 
-    public AuthController(UserAccountService users, LabInfoService lab, ActivityLogService log) {
+    public AuthController(UserAccountService users, ActivityLogService log) {
         this.users = users;
-        this.lab = lab;
         this.log = log;
     }
 
     @GetMapping("/login")
     public String loginPage(Model model) {
         model.addAttribute("accounts", users.loginChoices());
-        model.addAttribute("lab", lab.get());
         return "login";
     }
 

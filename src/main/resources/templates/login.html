@@ -4,9 +4,7 @@
 <body class="signin">
 <main class="signin-box">
     <p class="wordmark">CLMS</p>
-    <h1 th:text="${lab.name} ?: 'Clinical Laboratory Management System'">Lab</h1>
-    <p class="muted" th:if="${lab.workingHours}" th:text="'Open ' + ${lab.workingHours}"></p>
-    <p class="notice bad" th:if="${error}" th:text="${error}" role="alert"></p>
+    <p class="notice" th:if="${error}" th:text="${error}" role="alert"></p>
     <form th:action="@{/login}" method="post" class="form">
         <label for="userId">Staff account</label>
         <select id="userId" name="userId" required>
@@ -16,8 +14,6 @@
         </select>
         <button class="btn primary">Sign in</button>
     </form>
-    <p class="fine">This version signs you in by account. Passwords and account lockout
-        arrive in the next release.</p>
 </main>
 </body>
 </html>

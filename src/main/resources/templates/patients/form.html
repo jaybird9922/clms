@@ -15,7 +15,7 @@
             <div><label>Date of birth <input type="date" th:field="*{dateOfBirth}"></label><p class="field-error" th:errors="*{dateOfBirth}"></p></div>
             <div><label>Gender
                 <select th:field="*{gender}">
-                    <option value="">—</option><option>Female</option><option>Male</option><option>Other</option>
+                    <option value="">Not specified</option><option value="Female">Female</option><option value="Male">Male</option><option value="Other">Other</option>
                 </select></label></div>
         </div>
         <label>Address <input th:field="*{address}"></label><p class="field-error" th:errors="*{address}"></p>
