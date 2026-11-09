@@ -8,7 +8,7 @@ Story points are suggestions. Keep the ones you already estimated.
 | Story | SRS | Pts | Notes for the ticket |
 |---|---|---|---|
 | Store laboratory information | 6.1.1 | 2 | View for everyone, edit for manager |
-| Web GUI + navigation shell | 6.1.2 | 3 | Layout, role-aware menu, dashboard |
+| Web GUI + navigation shell | 6.1.2 | 3 | Left-side menu by role, worklist home page |
 | Support user types | 6.1.3 | 1 | 6 roles in `UserRole` |
 | Manager creates staff accounts | 6.2.1 | 3 | Create + activate/deactivate, unique username |
 | User log in / log out | 6.2.2 | 2 | **MVP 1 version**: pick account, session-based. Add comment: "Passwords deferred to MVP 2" |
@@ -18,8 +18,8 @@ Story points are suggestions. Keep the ones you already estimated.
 | Receive new supply | 6.4.4 | 1 | |
 | Record inventory usage (manager) | 6.4.5 | 1 | Blocks expired lots |
 | Remove inventory with reason | 6.4.7 | 2 | Logged |
-| Low-stock notification (< 20%) | 6.4.2 | 2 | Dashboard alert for manager |
-| Expiring-soon notification (30 days) | 6.4.6 | 2 | Dashboard alert for manager |
+| Low-stock notification (< 20%) | 6.4.2 | 2 | Worklist alert for manager |
+| Expiring-soon notification (30 days) | 6.4.6 | 2 | Worklist alert for manager |
 | Reagent availability check (collector) | 6.3.3 | 2 | |
 | Activity / transaction log | 6.5.1 | 3 | Logins, patients, staff, inventory |
 
@@ -46,7 +46,7 @@ Story points are suggestions. Keep the ones you already estimated.
 | SXFT15-15 Read machine result files (split into 3) | 6.3.5 | Not started, see recovery plan |
 | Accept walk-in tests / manual test entry | 6.3.1, 6.3.2 | Depends on test model |
 
-**Split SXFT15-15** into: *Parse HL7-style result .txt file* (3) · *Match barcode to sample/test and store result* (3) · *Show test history on patient* (2).
+**Split SXFT15-15** into: *Parse HL7-style result .txt file* (3), *Match barcode to sample/test and store result* (3), *Show test history on patient* (2).
 
 ## 3. Housekeeping
 - Delete placeholder issue **SXFT15-1 "test"**.

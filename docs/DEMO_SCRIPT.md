@@ -21,20 +21,20 @@ inventory, and the activity log."
 Maven, and Docker Compose. Tests use JUnit 5 and MockMvc. Code is on GitHub and work is
 tracked in Jira."
 
-## 1:00 – 1:30 · Sign in + dashboard (Maria Manager)
+## 1:00 – 1:30 · Sign in + worklist (Maria Manager)
 - Sign-in page: "MVP 1 uses account selection. Passwords and lockout come in MVP 2."
-- Sign in as **Maria Manager**. Dashboard: point at the low-stock, expiring and expired tiles and the notification list.
+- Sign in as **Maria Manager**. Worklist: point at "inventory items need attention" (expired, expiring, low stock) and the patient search.
 
 ## 1:30 – 2:15 · Lab info + staff accounts (Manager)
-- Lab Info → Edit → change working hours → Save.
-- Staff → New account → create a Specimen Collector → show it in the list.
+- Lab information → Edit → change working hours → Save.
+- Staff accounts → New account → create a Specimen Collector → show it in the list.
 - Try submitting a duplicate username to show validation.
 
 ## 2:15 – 3:15 · Inventory (Manager)
-- Inventory list: stock bars, Expired / Low stock / Expires ≤ 30d chips.
-- **Receive** 50 on Glucose Reagent → low-stock chip disappears.
+- Inventory list: stock counts with percentages, and the Status column (Ready, Low stock, Expiring, Expired).
+- **Receive** 50 on Glucose Reagent → its status changes from Low stock to Ready.
 - **Use** 2 on Rapid Strep Test Kit → error: expired, cannot be used.
-- **Remove** the expired Rapid Strep kit with reason "expired".
+- Open **Remove lot** on the expired Rapid Strep kit, enter reason "expired", Remove.
 - Add item → fill the form quickly (speed up in editing).
 - Activity Log → show the entries just created.
 
