@@ -1,11 +1,11 @@
 /*
  * CLMS visual system: neutral and quiet. One accent (primary buttons), no status colors,
- * no bold weights, gray rules only. Type: Atkinson Hyperlegible, which keeps 0/O and
- * 1/l/I distinct in patient IDs and lot numbers.
+ * no bold weights, gray rules only. Type: Open Sans, the base font of the CMS design
+ * system (HealthCare.gov, Medicare.gov).
  */
 @font-face {
-    font-family: "Atkinson Hyperlegible";
-    src: url("../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+    font-family: "Open Sans";
+    src: url("../fonts/open-sans-latin-400-normal.woff2") format("woff2");
     font-weight: 400; font-style: normal; font-display: swap;
 }
 
@@ -34,7 +34,7 @@
 html { font-size: 100%; }
 body {
     margin: 0;
-    font-family: "Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif;
+    font-family: "Open Sans", Helvetica, Arial, Verdana, sans-serif;
     font-size: var(--step-0);
     font-weight: 400;
     line-height: 1.5;
