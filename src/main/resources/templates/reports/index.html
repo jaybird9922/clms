@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reports')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('reports')}"></aside>
+<main class="page">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Reports</h1>
+    <form class="search" th:action="@{/reports}" method="get">
+        <select name="type" aria-label="Report">
+            <option th:if="${canFinancial}" value="financial" th:selected="${type == 'financial'}">Financial</option>
+            <option th:if="${canInventory}" value="inventory" th:selected="${type == 'inventory'}">Inventory</option>
+            <option th:if="${canOperational}" value="operational" th:selected="${type == 'operational'}">Operational</option>
+        </select>
+        <label class="inline-label">From <input type="date" name="from" th:value="${from}"></label>
+        <label class="inline-label">To <input type="date" name="to" th:value="${to}"></label>
+        <button class="btn primary">Show report</button>
+    </form>
+    <p class="muted" th:text="'Period: ' + ${#temporals.format(from, 'MMM d, yyyy')} + ' to ' + ${#temporals.format(to, 'MMM d, yyyy')}"></p>
+
+    <th:block th:if="${financial != null}">
+        <section class="block">
+            <h2>Financial summary</h2>
+            <dl class="details">
+                <dt>Revenue</dt><dd th:text="'$' + ${#numbers.formatDecimal(financial.revenue(), 1, 'COMMA', 2, 'POINT')}"></dd>
+                <dt>Transactions</dt><dd th:text="${financial.transactions()}"></dd>
+                <dt>Average sale</dt><dd th:text="'$' + ${#numbers.formatDecimal(financial.averageSale(), 1, 'COMMA', 2, 'POINT')}"></dd>
+                <dt>Supply orders placed</dt><dd th:text="'$' + ${#numbers.formatDecimal(financial.supplyOrders(), 1, 'COMMA', 2, 'POINT')}"></dd>
+            </dl>
+        </section>
+        <div class="grid2">
+            <section class="block">
+                <h2>By payment method</h2>
+                <table class="table">
+                    <tbody>
+                    <tr th:each="e : ${financial.byMethod()}"><td th:text="${e.key}"></td>
+                        <td class="right" th:text="'$' + ${#numbers.formatDecimal(e.value, 1, 'COMMA', 2, 'POINT')}"></td></tr>
+                    <tr th:if="${financial.byMethod().isEmpty()}"><td class="muted">No sales in this period.</td></tr>
+                    </tbody>
+                </table>
+            </section>
+            <section class="block">
+                <h2>Tests sold</h2>
+                <table class="table">
+                    <tbody>
+                    <tr th:each="e : ${financial.testsSold()}"><td th:text="${e.key}"></td><td class="right" th:text="${e.value}"></td></tr>
+                    <tr th:if="${financial.testsSold().isEmpty()}"><td class="muted">None.</td></tr>
+                    </tbody>
+                </table>
+            </section>
+        </div>
+        <section class="block">
+            <h2>Sales</h2>
+            <table class="table">
+                <thead><tr><th>Receipt</th><th>Date</th><th>Patient</th><th>Method</th><th class="right">Total</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${financial.sales()}">
+                    <td><a class="id" th:href="@{/pos/receipts/{id}(id=${s.id})}" th:text="${s.receiptCode}"></a></td>
+                    <td th:text="${#temporals.format(s.createdAt, 'MM/dd/yyyy h:mm a')}"></td>
+                    <td th:text="${s.patient.fullName}"></td>
+                    <td th:text="${s.method.displayName}"></td>
+                    <td class="right" th:text="'$' + ${#numbers.formatDecimal(s.total, 1, 'COMMA', 2, 'POINT')}"></td>
+                </tr>
+                <tr th:if="${financial.sales().isEmpty()}"><td colspan="5" class="muted center">No sales in this period.</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </th:block>
+
+    <section class="block" th:if="${inventoryRows != null}">
+        <h2>Inventory for the period</h2>
+        <table class="table">
+            <thead><tr><th>Item</th><th>Lot</th><th class="right">Added</th><th class="right">Received</th><th class="right">Used</th>
+                <th class="right">Removed</th><th class="right">On hand</th><th class="right">Value on hand</th><th>Expires</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${inventoryRows}">
+                <td th:text="${r.item().name}"></td>
+                <td class="id" th:text="${r.item().lotNumber}"></td>
+                <td class="right" th:text="${r.added()}"></td>
+                <td class="right" th:text="${r.received()}"></td>
+                <td class="right" th:text="${r.used()}"></td>
+                <td class="right" th:text="${r.removed()}"></td>
+                <td class="right" th:text="${r.item().quantity} + ' ' + ${r.item().unit}"></td>
+                <td class="right" th:text="'$' + ${#numbers.formatDecimal(r.item().stockValue, 1, 'COMMA', 2, 'POINT')}"></td>
+                <td th:text="${#temporals.format(r.item().expirationDate, 'MM/dd/yyyy')}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <th:block th:if="${operational != null}">
+        <section class="block">
+            <h2>Turnaround</h2>
+            <dl class="details">
+                <dt>Average turnaround</dt><dd th:text="${operational.averageTurnaround()} + ' (sample collected to result received)'"></dd>
+                <dt>Results received</dt><dd th:text="${operational.resultsReceived()}"></dd>
+                <dt>Validated (all time)</dt><dd th:text="${operational.validated()}"></dd>
+                <dt>At the analyzer now</dt><dd th:text="${operational.inProgress()}"></dd>
+            </dl>
+        </section>
+        <section class="block">
+            <h2>Machine performance and maintenance</h2>
+            <table class="table">
+                <thead><tr><th>Machine</th><th class="right">Tests run</th><th class="right">Avg turnaround</th>
+                    <th>Last maintenance</th><th>Maintenance</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${operational.machines()}">
+                    <td th:text="${m.machine().name} + ' (' + ${m.machine().code} + ')'"></td>
+                    <td class="right" th:text="${m.testsRun()}"></td>
+                    <td class="right" th:text="${m.averageTurnaround()}"></td>
+                    <td th:text="${m.machine().lastMaintenance != null} ? ${#temporals.format(m.machine().lastMaintenance, 'MM/dd/yyyy')} + ' (' + ${m.machine().daysSinceMaintenance} + ' days ago)' : 'Never'"></td>
+                    <td th:text="${m.machine().maintenanceDue} ? 'Due' : 'Up to date'"></td>
+                    <td class="right">
+                        <form th:action="@{/reports/machines/{id}/maintenance(id=${m.machine().id})}" method="post" class="inline">
+                            <button class="btn small">Log maintenance today</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </th:block>
+</main>
+</div>
+</body>
+</html>

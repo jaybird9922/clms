@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tests')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('tests')}"></aside>
+<main class="page">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <h1>Tests</h1>
+        <a th:if="${@access.can(currentUser,'ENTER_TESTS')}" th:href="@{/tests/new}" class="btn primary">Enter a test</a>
+    </div>
+    <form class="search" th:action="@{/tests}" method="get">
+        <select name="status" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}" th:selected="${s == status}"></option>
+        </select>
+        <button class="btn">Filter</button>
+    </form>
+    <table th:replace="~{fragments/layout :: orders(${orders}, true)}"></table>
+</main>
+</div>
+</body>
+</html>

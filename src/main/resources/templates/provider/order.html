@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Order a test')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('order')}"></aside>
+<main class="page">
+    <h1>Order a test</h1>
+    <p class="notice" th:if="${error}" th:text="${error}" role="alert"></p>
+    <form class="form" th:action="@{/provider/order}" method="post">
+        <label>Patient
+            <select name="patientId" required>
+                <option value="">Choose a patient</option>
+                <option th:each="p : ${patients}" th:value="${p.id}"
+                        th:text="${p.lastName} + ', ' + ${p.firstName} + ' (DOB ' + ${#temporals.format(p.dateOfBirth, 'MM/dd/yyyy')} + ')'"></option>
+            </select>
+        </label>
+        <label>Test
+            <select name="testTypeId" required>
+                <option value="">Choose a test</option>
+                <option th:each="t : ${testTypes}" th:value="${t.id}" th:text="${t.name} + ' (' + ${t.sampleType} + ')'"></option>
+            </select>
+        </label>
+        <p class="note" th:text="'Ordering physician: ' + ${currentUser.physician != null ? currentUser.physician.name + ', license ' + currentUser.physician.licenseNumber : 'not linked'}"></p>
+        <div class="actions"><button class="btn primary">Send order to the lab</button></div>
+    </form>
+</main>
+</div>
+</body>
+</html>

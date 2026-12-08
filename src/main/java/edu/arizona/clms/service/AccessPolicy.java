@@ -11,6 +11,10 @@ public class AccessPolicy {
         return user != null && Permission.valueOf(permission).allows(user.getRole());
     }
 
+    public boolean canAny(UserAccount user, String first, String second) {
+        return can(user, first) || can(user, second);
+    }
+
     public void require(UserAccount user, Permission permission) {
         if (user == null || !permission.allows(user.getRole())) {
             String role = user == null ? "Anonymous" : user.getRole().getDisplayName();

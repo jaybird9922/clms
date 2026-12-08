@@ -5,32 +5,55 @@
 <div class="shell">
 <aside th:replace="~{fragments/layout :: nav('dashboard')}"></aside>
 <main class="page">
+    <div th:replace="~{fragments/layout :: flash}"></div>
     <header class="page-head">
         <div>
             <h1 th:text="${lab.name}">Lab</h1>
-            <p class="muted">
-                <span th:text="${patientCount}">0</span> patients on file<th:block
-                    th:if="${@access.can(currentUser,'VIEW_INVENTORY')}">, <span th:text="${itemCount}">0</span>
-                inventory lots</th:block>
-            </p>
+            <p class="muted"><span th:text="${patientCount}">0</span> patients on file</p>
         </div>
     </header>
+
+    <section class="block">
+        <h2>Tests in progress</h2>
+        <table class="table">
+            <tbody>
+            <tr><td>Waiting for collection</td><td class="right" th:text="${pendingCount}"></td>
+                <td class="right"><a th:href="@{/tests(status='PENDING')}">View</a></td></tr>
+            <tr><td>Collected, waiting for results</td><td class="right" th:text="${collectedCount}"></td>
+                <td class="right"><a th:href="@{/tests(status='COLLECTED')}">View</a></td></tr>
+            <tr><td>Results waiting for validation</td><td class="right" th:text="${completedCount}"></td>
+                <td class="right"><a th:href="@{/tests(status='COMPLETED')}">View</a></td></tr>
+            </tbody>
+        </table>
+    </section>
 
     <section class="block">
         <h2>Find a patient</h2>
         <form class="search" th:action="@{/patients}" method="get">
             <input name="q" placeholder="Name, email or phone" aria-label="Search patients">
             <button class="btn">Search</button>
-            <a th:if="${@access.can(currentUser,'EDIT_PATIENTS')}" th:href="@{/patients/new}" class="btn primary">New patient</a>
+            <a th:if="${@access.can(currentUser,'EDIT_PATIENTS')}" th:href="@{/patients/new}" class="btn">New patient</a>
+            <a th:if="${@access.can(currentUser,'ENTER_TESTS')}" th:href="@{/tests/new}" class="btn primary">Enter a test</a>
         </form>
     </section>
 
-    <section class="block" th:if="${@access.can(currentUser,'CHECK_AVAILABILITY')}">
-        <h2>Before you collect</h2>
-        <form class="search" th:action="@{/inventory/availability}" method="get">
-            <input name="q" placeholder="Reagent, test kit or consumable" aria-label="Check availability">
-            <button class="btn">Check availability</button>
-        </form>
+    <section class="block" th:if="${showAlerts}">
+        <div class="page-head tight">
+            <h2 th:text="${unreadNotifications == 0 ? 'Notifications' : 'Notifications (' + unreadNotifications + ' new)'}">Notifications</h2>
+            <form th:if="${unreadNotifications > 0}" th:action="@{/notifications/read}" method="post">
+                <button class="btn small">Mark all as read</button></form>
+        </div>
+        <p class="muted" th:if="${notifications.isEmpty()}">No notifications.</p>
+        <table class="table" th:unless="${notifications.isEmpty()}">
+            <thead><tr><th>When</th><th>Message</th><th>Email sent to</th></tr></thead>
+            <tbody>
+            <tr th:each="n : ${notifications}" th:classappend="${n.readByManager} ? 'dim'">
+                <td th:text="${#temporals.format(n.createdAt, 'MM/dd h:mm a')}"></td>
+                <td th:text="${n.message}"></td>
+                <td th:text="${n.emailedTo} ?: '-'"></td>
+            </tr>
+            </tbody>
+        </table>
     </section>
 
     <section class="block" th:if="${showAlerts}">
@@ -54,7 +77,7 @@
                 <td><span class="status">Low stock</span></td>
                 <td th:text="${i.name}"></td>
                 <td class="id" th:text="${i.lotNumber}"></td>
-                <td th:text="${i.quantity} + ' ' + ${i.unit} + ' left (' + ${i.stockPercent} + '%), ' + ${i.machine}"></td>
+                <td th:text="${i.quantity} + ' ' + ${i.unit} + ' left (' + ${i.stockPercent} + '%) for ' + ${machinesByItem[i.id]}"></td>
             </tr>
             </tbody>
         </table>

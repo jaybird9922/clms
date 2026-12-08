@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Analyzer results')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('results')}"></aside>
+<main class="page">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Analyzer results</h1>
+    <p class="muted">Load the plain-text file the analyzer writes. Each line is
+        <span class="id">BARCODE|Test^Test ID^Description|Value|YYYYMMDDHHMM</span>, for example
+        <span class="id">1234|Test^B123^T3 Uptake|28|202208221340</span>. Results are matched to samples by barcode.</p>
+
+    <section class="block" th:if="${summary != null}">
+        <h2 th:text="'Imported ' + ${summary.imported().size()} + ', skipped ' + ${summary.skipped().size()}"></h2>
+        <ul class="plain">
+            <li th:each="line : ${summary.imported()}" th:text="'Imported ' + ${line}"></li>
+            <li th:each="line : ${summary.skipped()}" th:text="'Skipped. ' + ${line}"></li>
+        </ul>
+    </section>
+
+    <form class="form wide-form" th:action="@{/results/import}" method="post" enctype="multipart/form-data">
+        <label>Result file (.txt) <input type="file" name="file" accept=".txt,text/plain"></label>
+        <label>Or paste the file contents
+            <textarea name="text" rows="6" th:text="${text}" spellcheck="false"></textarea></label>
+        <div class="actions left">
+            <button class="btn primary">Import results</button>
+            <a class="btn" th:href="@{/results(sample=true)}">Fill in a sample file for waiting samples</a>
+        </div>
+    </form>
+
+    <section class="block">
+        <h2 th:text="'Waiting for results (' + ${waiting.size()} + ')'"></h2>
+        <table th:replace="~{fragments/layout :: orders(${waiting}, true)}"></table>
+    </section>
+    <section class="block">
+        <h2 th:text="'Waiting for validation (' + ${toValidate.size()} + ')'"></h2>
+        <p class="muted">Open a report, check the value against the normal range, then validate it.</p>
+        <table th:replace="~{fragments/layout :: orders(${toValidate}, true)}"></table>
+    </section>
+</main>
+</div>
+</body>
+</html>

@@ -1,20 +1,23 @@
-# CLMS — Clinical Laboratory Management System (MVP 1)
+# CLMS — Clinical Laboratory Management System
 
 SFWE 403 semester project · Team SXFT15 · Sarah Al Janabi, Jay Schraml
 
-A web-based system for a clinical laboratory: lab information, staff accounts by role,
-patient accounts with insurance, and reagent / test kit / consumable inventory with
-low-stock and expiration alerts.
+A web-based system for a clinical laboratory: staff and portal accounts with password
+sign-in and lockout, patient records, test entry, sample collection with one-time barcode
+labels, analyzer result import, result validation, inventory with purchase orders and
+alerts, point of sale with signatures and receipts, and financial, inventory and
+operational reports.
 
 ## Run it
 
 **Option A: everything in Docker** (needs Docker Desktop)
 
 ```bash
+docker compose down -v           # first time after upgrading from MVP 1: wipes the old database
 docker compose up --build
 ```
 
-Open http://localhost:8080 and pick an account on the sign-in page.
+Open http://localhost:8080 and sign in with one of the demo accounts below.
 
 **Option B: database in Docker, app from your IDE**
 
@@ -23,7 +26,7 @@ docker compose up -d db          # Postgres on localhost:5434
 mvn spring-boot:run              # or run ClmsApplication in IntelliJ / VS Code
 ```
 
-**Tests** (use an in-memory H2 database, no Docker needed):
+**Tests** (in-memory H2 database, no Docker needed):
 
 ```bash
 mvn test
@@ -34,33 +37,35 @@ To reset it: `docker compose down -v`.
 
 ### Demo accounts
 
-| Account | Role | What to show |
-|---|---|---|
-| Maria Manager | Laboratory Manager | Staff accounts, lab info edit, inventory actions, alerts, activity log |
-| Carlos Collector | Specimen Collector | Check availability, create/delete patients |
-| Tara Technician | Laboratory Technician | Edit patients, view inventory; delete is blocked |
-| Chris Cashier | Cashier | Patients only |
+| Username | Password | Role | Try |
+|---|---|---|---|
+| `mmanager` | `Manager#1` | Laboratory Manager | Staff accounts and unlock, inventory and purchase orders, notifications, reports, activity log |
+| `ccollector` | `Collect#1` | Specimen Collector | Collect samples: check stock, print barcode |
+| `ttech` | `Tech#1` | Laboratory Technician | Analyzer results import, validate results, operational report |
+| `ccashier` | `Cashier#1` | Cashier | Point of sale, receipts |
+| `drlee` | `Provider#1` | Healthcare Provider | Results inbox, review with a note, order a test |
+| `agarcia` | `Patient#1` | Patient | My results, billing |
 
-## Visual design
-
-Neutral and quiet: gray rules, no status colors, no bold weights, one accent color for
-primary buttons. The typeface is Open Sans (self-hosted, SIL OFL), the base font of the
-CMS design system used by HealthCare.gov and Medicare.gov.
+New accounts get a temporary password and must create their own at first sign-in.
+Five wrong passwords lock an account; only the manager can unlock it.
 
 ## Architecture
 
 Client-server web application with a three-layer backend.
 
 ```
-Browser (HTML/CSS)
+Browser (HTML/CSS, small JS for the signature pad)
    │  HTTP
    ▼
 Presentation   Spring MVC controllers (web/) + Thymeleaf templates
-   │           SessionAuthInterceptor: requires a signed-in user on every page
+   │           SessionAuthInterceptor: signed-in, active, unlocked user on every page;
+   │           temporary passwords must be replaced first
    ▼
-Business       Services (service/): PatientService, InventoryService, ...
+Business       Services (service/): AuthService, TestOrderService, InventoryService,
+   │           SaleService, ReportService, ...
    │           AccessPolicy + Permission: role-based access control (RBAC)
-   │           ActivityLogService: transaction log
+   │           ActivityLogService: transaction and test activity log
+   │           util/: HL7 result parser, Code 39 barcode, PBKDF2 password hashing
    ▼
 Data           Spring Data JPA repositories (repository/) → Hibernate
    │
@@ -69,10 +74,12 @@ PostgreSQL 16  (Docker container)
 ```
 
 **Patterns:** MVC, layered architecture, Repository, Dependency Injection,
-Front Controller (Spring DispatcherServlet), Interceptor (session sign-in check),
+Front Controller (Spring DispatcherServlet), Interceptor (sign-in check),
 RBAC permission table (`Permission` enum maps each SRS rule to the roles allowed).
 
-**Modules:** Lab Info · User Accounts · Patients · Inventory · Activity Log
+**Modules:** Accounts and sign-in · Patients · Tests and samples · Analyzer results ·
+Inventory and purchasing · Point of sale · Reports · Provider portal · Patient portal ·
+Activity log · Lab info
 
 ## Technology
 
@@ -80,35 +87,59 @@ RBAC permission table (`Permission` enum maps each SRS rule to the roles allowed
 |---|---|
 | Language | Java 21 |
 | Framework | Spring Boot 3.5 (Spring MVC, Spring Data JPA, Bean Validation) |
-| UI | Thymeleaf server-rendered HTML, custom CSS |
+| UI | Thymeleaf server-rendered HTML, custom CSS, Open Sans |
 | Database | PostgreSQL 16 (H2 in-memory for tests) |
 | ORM | Hibernate / JPA |
+| Security | Salted PBKDF2-SHA256 password hashes, session sign-in, lockout after 5 failures |
 | Build | Maven |
 | Containers | Docker, Docker Compose |
 | Tests | JUnit 5, Spring MockMvc |
 | Tools | GitHub, Jira, IntelliJ / VS Code |
-| OS | Developed on Windows/macOS, runs in Linux containers |
 
-## MVP 1 scope (SRS requirements)
+## Visual design
 
-| SRS | Requirement | Status |
+Neutral and quiet: gray rules, no status colors, no bold weights, one accent color for
+primary buttons. The typeface is Open Sans (self-hosted, SIL OFL), the base font of the
+CMS design system used by HealthCare.gov and Medicare.gov.
+
+## Requirements (ConOps section 6)
+
+| SRS | Requirement | Where |
 |---|---|---|
-| 6.1.1 | Store lab info | Done |
-| 6.1.2 | GUI | Done |
-| 6.1.3 | User types | Done |
-| 6.1.4 | Patient accounts (with insurance) | Done |
-| 6.1.5 | Patient deletion (collector / manager only) | Done |
-| 6.2.1 | Only manager creates staff accounts | Done |
-| 6.2.2 | User log in | Simplified: account selection, no password |
-| 6.3.3 | Reagent availability (collector) | Done |
-| 6.3.7 | Block use of expired items | Done for inventory use |
-| 6.4.2 | Low-stock (< 20%) notification | Done (dashboard) |
-| 6.4.4 | New supply received | Done |
-| 6.4.5 | Update inventory on use | Done |
-| 6.4.6 | Expiring within 30 days notification | Done (dashboard) |
-| 6.4.7 | Remove inventory + log | Done |
-| 6.5.1 | Transaction logging | Done for logins, patients, staff, inventory |
+| 6.1.1 | Store lab info | Lab information (manager edits) |
+| 6.1.2 | GUI | Whole app |
+| 6.1.3 | User types | Six roles in `UserRole` |
+| 6.1.4 | Patient accounts with insurance | Patients › New / Edit (all lab staff) |
+| 6.1.5 | Patient deletion | Patient page › Delete (collector, manager) |
+| 6.2.1 | Manager creates staff accounts | Staff accounts › New account |
+| 6.2.2 | Log in with the manager-created account | Sign-in page |
+| 6.2.3 | Create a password at first sign-in | Forced after signing in with a temporary password |
+| 6.2.4 | Change password | Change password (left menu) |
+| 6.2.5 | Authentication for all users | Username and password for staff, providers and patients |
+| 6.2.6 | Lock out after 5 attempts, email manager | Lockout + manager notification and email record |
+| 6.2.7 | Only the manager unlocks | Staff accounts › Unlock |
+| 6.3.1 | Accept walk-in tests | Tests › Enter a test › Brought in by patient |
+| 6.3.2 | Enter phoned-in tests with all Oct 1 fields | Tests › Enter a test; test report page shows every field |
+| 6.3.3 | Collectors check availability | Collect samples › Check stock; Check availability |
+| 6.3.4 | Collectors print the barcode once | Collect samples › Print barcode |
+| 6.3.5 | Track samples per patient, read analyzer .txt files | Patient page history; Analyzer results › Import |
+| 6.3.6 | Activity log for every test | Activity log: SAMPLE_COLLECTED and RESULT_IMPORTED entries |
+| 6.3.7 | Block expired reagents, kits, consumables | Collection and result import refuse expired items |
+| 6.4.1 | Update inventory when a test is filled | Collection uses one reagent and one tube |
+| 6.4.2 | Notify manager of low stock (< 20%) by machine | Manager worklist |
+| 6.4.3 | Only the manager orders supplies | Inventory › Order more |
+| 6.4.4 | Update inventory when supplies arrive | Purchase orders › Mark received; Receive |
+| 6.4.5 | Manager records usage | Inventory › Use |
+| 6.4.6 | Notify manager of items expiring within 30 days | Manager worklist |
+| 6.4.7 | Remove inventory and log it | Inventory › Remove stock (reason required) |
+| 6.5.1 | Log logins, logouts, purchases, inventory updates | Activity log |
+| 6.5.2 | Financial reports for a period | Reports › Financial |
+| 6.5.3 | Inventory reports for a period | Reports › Inventory |
+| 6.5.4 | Turnaround, machine performance, maintenance | Reports › Operational (technicians) |
+| 6.6.1 | Process test purchases | Point of sale |
+| 6.6.2 | Customer signature for all samples | Signature pad or paper-slip checkbox, required |
+| 6.6.3 | Generate and print receipts | Receipt page › Print receipt |
+| 6.6.4 | Cash, debit and credit | Point of sale › Payment method |
 
-**Planned for MVP 2:** passwords and authentication (6.2.3–6.2.7), test entry and
-machine result file import (6.3.1, 6.3.2, 6.3.5, 6.3.6), inventory update when a test
-is filled (6.4.1), chemical orders (6.4.3), reports (6.5.2–6.5.4), purchasing and POS (6.6).
+The lockout email (6.2.6) is recorded with the manager's address and shown on the manager's
+worklist; connecting a mail server would only change `NotificationService.emailManagers`.

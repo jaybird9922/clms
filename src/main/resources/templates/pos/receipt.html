@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Receipt ' + ${sale.receiptCode})}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('pos')}"></aside>
+<main class="page">
+    <h1 class="no-print">Receipt</h1>
+    <div class="receipt print-area">
+        <p th:text="${lab.name}"></p>
+        <p th:text="${lab.address}"></p>
+        <p th:text="${lab.phone}"></p>
+        <hr>
+        <p th:text="'Receipt ' + ${sale.receiptCode}"></p>
+        <p th:text="${#temporals.format(sale.createdAt, 'MM/dd/yyyy h:mm a')}"></p>
+        <p th:text="'Patient: ' + ${sale.patient.fullName} + ' (' + ${sale.patient.patientCode} + ')'"></p>
+        <p th:text="'Cashier: ' + ${sale.cashier.fullName}"></p>
+        <hr>
+        <table class="receipt-lines">
+            <tr th:each="o : ${items}">
+                <td th:text="${o.testType.code} + ' ' + ${o.testType.name} + ', sample ' + ${o.sampleId}"></td>
+                <td class="right" th:text="'$' + ${#numbers.formatDecimal(o.testType.price, 1, 2)}"></td>
+            </tr>
+            <tr class="sum"><td>Total</td><td class="right" th:text="'$' + ${#numbers.formatDecimal(sale.total, 1, 2)}"></td></tr>
+            <tr><td th:text="${sale.method.displayName}"></td>
+                <td class="right" th:text="'$' + ${#numbers.formatDecimal(sale.amountTendered, 1, 2)}"></td></tr>
+            <tr th:if="${sale.method.name() == 'CASH'}"><td>Change</td>
+                <td class="right" th:text="'$' + ${#numbers.formatDecimal(sale.change, 1, 2)}"></td></tr>
+        </table>
+        <hr>
+        <p th:if="${sale.signedOnPaper}">Customer signed the paper slip.</p>
+        <div th:unless="${sale.signedOnPaper}">
+            <p>Customer signature:</p>
+            <img class="sig-img" th:src="${sale.signatureImage}" alt="Customer signature">
+        </div>
+        <p>Thank you.</p>
+    </div>
+    <div class="actions left no-print">
+        <button class="btn primary" type="button" onclick="window.print()">Print receipt</button>
+        <a class="btn" th:href="@{/pos}">New sale</a>
+    </div>
+</main>
+</div>
+</body>
+</html>

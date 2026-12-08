@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('New Account')}"></head>
+<head th:replace="~{fragments/layout :: head('New account')}"></head>
 <body>
 <div class="shell">
 <aside th:replace="~{fragments/layout :: nav('staff')}"></aside>
@@ -15,13 +15,21 @@
         <p class="field-error" th:errors="*{email}"></p>
         <label>Role
             <select th:field="*{role}">
-                <option value="">Select a role…</option>
+                <option value="">Select a role</option>
                 <option th:each="r : ${roles}" th:value="${r}" th:text="${r.displayName}"></option>
             </select>
         </label>
         <p class="field-error" th:errors="*{role}"></p>
+        <label>Physician (healthcare provider accounts only)
+            <select name="physicianId">
+                <option value="">Not a provider</option>
+                <option th:each="d : ${physicians}" th:value="${d.id}" th:selected="${d.id == physicianId}"
+                        th:text="${d.name} + ' (' + ${d.licenseNumber} + ')'"></option>
+            </select>
+        </label>
+        <p class="note">A temporary password is created for the account. The user replaces it the first time they sign in.</p>
         <div class="actions">
-            <a th:href="@{/staff}" class="btn ghost">Cancel</a>
+            <a th:href="@{/staff}" class="btn">Cancel</a>
             <button class="btn primary">Create account</button>
         </div>
     </form>

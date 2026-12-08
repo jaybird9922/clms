@@ -37,6 +37,24 @@
                 last changed <span th:text="${#temporals.format(patient.updatedAt, 'MMM d, yyyy h:mm a')}"></span>.</p>
         </div>
     </div>
+    <section class="block">
+        <div class="page-head tight">
+            <h2>Tests and samples</h2>
+            <a th:if="${@access.can(currentUser,'ENTER_TESTS')}" th:href="@{/tests/new(patientId=${patient.id})}" class="btn small">Enter a test</a>
+        </div>
+        <table th:replace="~{fragments/layout :: orders(${orders}, false)}"></table>
+    </section>
+    <section class="block">
+        <h2>Patient portal</h2>
+        <p th:each="l : ${logins}">Login <span class="id" th:text="${l.username}"></span>
+            <span class="muted" th:text="${!l.active} ? '(inactive)' : (${l.locked} ? '(locked)' : (${l.mustChangePassword} ? '(waiting for first sign-in)' : '(active)'))"></span></p>
+        <form th:if="${logins.isEmpty() and @access.can(currentUser,'EDIT_PATIENTS')}"
+              th:action="@{/patients/{id}/portal-login(id=${patient.id})}" method="post" class="search">
+            <input name="username" placeholder="Username for the patient" aria-label="Portal username" required>
+            <button class="btn">Create portal login</button>
+        </form>
+        <p class="muted" th:if="${logins.isEmpty() and !@access.can(currentUser,'EDIT_PATIENTS')}">No portal login.</p>
+    </section>
     <p><a th:href="@{/patients}">Back to patients</a></p>
 </main>
 </div>

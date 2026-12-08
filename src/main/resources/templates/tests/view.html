@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Test ' + ${o.reportCode})}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('tests')}"></aside>
+<main class="page">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <h1>Test report <span class="id" th:text="${o.reportCode}"></span></h1>
+        <form th:if="${o.status.name() == 'COMPLETED' and @access.can(currentUser,'VALIDATE_RESULTS')}"
+              th:action="@{/tests/{id}/validate(id=${o.id})}" method="post">
+            <button class="btn primary">Validate result</button>
+        </form>
+    </div>
+    <div class="grid2">
+        <section class="block">
+            <h2>Report</h2>
+            <dl class="details">
+                <dt>Report ID</dt><dd class="id" th:text="${o.reportCode}"></dd>
+                <dt>Report date and time</dt><dd th:text="${#temporals.format(o.reportDate, 'MM/dd/yyyy h:mm a')}"></dd>
+                <dt>Order source</dt><dd th:text="${o.source.displayName}"></dd>
+                <dt>Entered by</dt><dd th:text="${o.enteredBy != null} ? ${o.enteredBy.fullName} : '-'"></dd>
+            </dl>
+            <h2 class="sub">Patient</h2>
+            <dl class="details">
+                <dt>Patient ID</dt><dd><a class="id" th:href="@{/patients/{id}(id=${o.patient.id})}" th:text="${o.patient.patientCode}"></a></dd>
+                <dt>Name</dt><dd th:text="${o.patient.fullName}"></dd>
+                <dt>Date of birth / age</dt><dd th:text="${#temporals.format(o.patient.dateOfBirth, 'MM/dd/yyyy')} + ' (' + ${o.patient.age} + ')'"></dd>
+                <dt>Gender</dt><dd th:text="${o.patient.gender} ?: '-'"></dd>
+            </dl>
+            <h2 class="sub">Ordering physician</h2>
+            <dl class="details">
+                <dt>Physician ID</dt><dd class="id" th:text="${o.physician.physicianCode}"></dd>
+                <dt>Name</dt><dd th:text="${o.physician.name}"></dd>
+                <dt>License</dt><dd th:text="${o.physician.licenseNumber}"></dd>
+                <dt>Phone</dt><dd th:text="${o.physician.phone}"></dd>
+            </dl>
+            <h2 class="sub">Health insurance / billing</h2>
+            <dl class="details">
+                <dt>Insurance provider</dt><dd th:text="${o.insuranceProvider}"></dd>
+                <dt>Policy number</dt><dd th:text="${o.insurancePolicyNumber}"></dd>
+                <dt>Paid</dt><dd th:text="${o.paid} ? 'Yes, receipt ' + ${o.sale.receiptCode} : 'No'"></dd>
+            </dl>
+        </section>
+        <section class="block">
+            <h2>Test execution</h2>
+            <dl class="details">
+                <dt>Sample type</dt><dd th:text="${o.testType.sampleType}"></dd>
+                <dt>Sample ID</dt><dd class="id" th:text="${o.sampleId} ?: 'Not collected'"></dd>
+                <dt>Collected</dt><dd th:text="${o.collectedAt != null} ? ${#temporals.format(o.collectedAt, 'MM/dd/yyyy h:mm a')} : '-'"></dd>
+                <dt>Collected by</dt><dd th:text="${o.collectedBy != null} ? ${o.collectedBy.fullName} + ' (' + ${o.collectedBy.username} + ')' : '-'"></dd>
+                <dt>Performed by</dt><dd th:text="${o.performedBy != null} ? ${o.performedBy.fullName} + ' (' + ${o.performedBy.username} + ')' : '-'"></dd>
+                <dt>Machine</dt><dd th:text="${o.machine != null} ? ${o.machine.name} + ' (' + ${o.machine.code} + ')' : '-'"></dd>
+            </dl>
+            <h2 class="sub">Results</h2>
+            <dl class="details">
+                <dt>Test</dt><dd th:text="${o.testType.name} + ' (' + ${o.testType.code} + ')'"></dd>
+                <dt>Result</dt><dd th:text="${o.resultValue != null} ? ${o.resultValue} + ' ' + ${o.testType.units} : '-'"></dd>
+                <dt>Normal range</dt><dd th:text="${o.testType.normalRange} + ' ' + ${o.testType.units}"></dd>
+                <dt>Interpretation</dt><dd th:text="${o.resultFlag != ''} ? ${o.resultFlag} : '-'"></dd>
+                <dt>Status</dt><dd th:text="${o.status.displayName}"></dd>
+                <dt>Results received</dt><dd th:text="${o.resultsReceivedAt != null} ? ${#temporals.format(o.resultsReceivedAt, 'MM/dd/yyyy h:mm a')} : '-'"></dd>
+                <dt>Validated by</dt><dd th:text="${o.validatedBy != null} ? ${o.validatedBy.fullName} + ', ' + ${#temporals.format(o.validatedAt, 'MM/dd/yyyy h:mm a')} : '-'"></dd>
+                <dt>Provider note</dt><dd th:text="${o.providerNote} ?: '-'"></dd>
+            </dl>
+        </section>
+    </div>
+    <p><a th:href="@{/tests}">Back to tests</a></p>
+</main>
+</div>
+</body>
+</html>

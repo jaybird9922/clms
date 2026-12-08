@@ -51,6 +51,9 @@ public class Patient {
     @NotBlank(message = "Policy number is required")
     private String insurancePolicyNumber;
 
+    /** SRS 6.1.5: removed patients are hidden; their test records stay for the audit trail. */
+    private boolean removed;
+
     private LocalDateTime createdAt = LocalDateTime.now();
     private LocalDateTime updatedAt = LocalDateTime.now();
 
@@ -92,6 +95,8 @@ public class Patient {
     public void setInsuranceProvider(String insuranceProvider) { this.insuranceProvider = insuranceProvider; }
     public String getInsurancePolicyNumber() { return insurancePolicyNumber; }
     public void setInsurancePolicyNumber(String insurancePolicyNumber) { this.insurancePolicyNumber = insurancePolicyNumber; }
+    public boolean isRemoved() { return removed; }
+    public void setRemoved(boolean removed) { this.removed = removed; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

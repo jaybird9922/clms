@@ -13,28 +13,37 @@ import java.util.List;
 public class PatientService {
 
     private final PatientRepository repo;
+    private final UserAccountService users;
     private final ActivityLogService log;
 
-    public PatientService(PatientRepository repo, ActivityLogService log) {
+    public PatientService(PatientRepository repo, UserAccountService users, ActivityLogService log) {
         this.repo = repo;
+        this.users = users;
         this.log = log;
     }
 
     public List<Patient> search(String q) {
-        return (q == null || q.isBlank()) ? repo.findAllByOrderByLastNameAscFirstNameAsc() : repo.search(q.trim());
+        return (q == null || q.isBlank()) ? repo.findByRemovedFalseOrderByLastNameAscFirstNameAsc() : repo.search(q.trim());
+    }
+
+    public List<Patient> all() {
+        return repo.findByRemovedFalseOrderByLastNameAscFirstNameAsc();
     }
 
     public Patient get(Long id) {
-        return repo.findById(id).orElseThrow(() -> new NotFoundException("Patient not found"));
+        Patient p = repo.findById(id).orElseThrow(() -> new NotFoundException("Patient not found"));
+        if (p.isRemoved()) throw new NotFoundException("This patient was removed from the system.");
+        return p;
     }
 
     public long count() {
-        return repo.count();
+        return repo.countByRemovedFalse();
     }
 
     @Transactional
     public Patient create(Patient p, UserAccount by) {
         p.setId(null);
+        p.setRemoved(false);
         Patient saved = repo.save(p);
         log.log(by, "PATIENT_CREATED", saved.getPatientCode() + " " + saved.getFullName());
         return saved;
@@ -44,6 +53,7 @@ public class PatientService {
     public Patient update(Long id, Patient form, UserAccount by) {
         Patient existing = get(id);
         form.setId(id);
+        form.setRemoved(false);
         form.setCreatedAt(existing.getCreatedAt());
         form.setUpdatedAt(LocalDateTime.now());
         Patient saved = repo.save(form);
@@ -51,10 +61,13 @@ public class PatientService {
         return saved;
     }
 
+    /** SRS 6.1.5. The record is hidden and its portal login disabled; test history stays for the audit trail. */
     @Transactional
     public void delete(Long id, UserAccount by) {
         Patient p = get(id);
-        repo.delete(p);
+        p.setRemoved(true);
+        repo.save(p);
+        users.deactivateForPatient(id, by);
         log.log(by, "PATIENT_DELETED", p.getPatientCode() + " " + p.getFullName());
     }
 }

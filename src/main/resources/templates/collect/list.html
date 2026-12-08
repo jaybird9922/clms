@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Collect samples')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('collect')}"></aside>
+<main class="page">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Collect samples</h1>
+    <p class="muted">Check that the reagent and supplies are in stock and in date, then print the barcode label.
+        Each label can be printed only once.</p>
+
+    <section class="block" th:if="${check != null}">
+        <h2 th:text="'Stock check for ' + ${check.order().reportCode} + ': ' + (${check.ok()} ? 'ready to collect' : 'cannot collect')"></h2>
+        <table class="table">
+            <thead><tr><th>Item</th><th>Lot</th><th>In stock</th><th>Expires</th><th>Result</th></tr></thead>
+            <tbody>
+            <tr th:each="l : ${check.lines()}">
+                <td th:text="${l.item().name}"></td>
+                <td class="id" th:text="${l.item().lotNumber}"></td>
+                <td th:text="${l.item().quantity} + ' ' + ${l.item().unit}"></td>
+                <td th:text="${#temporals.format(l.item().expirationDate, 'MM/dd/yyyy')}"></td>
+                <td th:text="${l.ok()} ? 'Available' : ${l.problem()}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <table class="table">
+        <thead><tr><th>Report</th><th>Patient</th><th>Test</th><th>Sample</th><th>Entered</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="o : ${orders}">
+            <td><a class="id" th:href="@{/tests/{id}(id=${o.id})}" th:text="${o.reportCode}"></a></td>
+            <td th:text="${o.patient.fullName}"></td>
+            <td th:text="${o.testType.name} + ' (' + ${o.testType.code} + ')'"></td>
+            <td th:text="${o.testType.sampleType}"></td>
+            <td th:text="${#temporals.format(o.reportDate, 'MM/dd h:mm a')}"></td>
+            <td class="right actions-cell">
+                <a class="btn small" th:href="@{/collect/{id}/check(id=${o.id})}">Check stock</a>
+                <form th:action="@{/collect/{id}/barcode(id=${o.id})}" method="post" class="inline">
+                    <button class="btn small primary">Print barcode</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${orders.isEmpty()}"><td colspan="6" class="muted center">No tests are waiting for collection.</td></tr>
+        </tbody>
+    </table>
+</main>
+</div>
+</body>
+</html>

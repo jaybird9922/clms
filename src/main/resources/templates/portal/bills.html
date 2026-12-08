@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Billing')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('mybills')}"></aside>
+<main class="page">
+    <h1>Billing</h1>
+    <p th:text="'Amount due: $' + ${#numbers.formatDecimal(due, 1, 2)}"></p>
+    <p class="muted">Pay at the front desk by cash, debit or credit card.</p>
+    <table class="table">
+        <thead><tr><th>Date</th><th>Test</th><th class="right">Amount</th><th>Status</th></tr></thead>
+        <tbody>
+        <tr th:each="o : ${charges}">
+            <td th:text="${#temporals.format(o.reportDate, 'MM/dd/yyyy')}"></td>
+            <td th:text="${o.testType.name}"></td>
+            <td class="right" th:text="'$' + ${#numbers.formatDecimal(o.testType.price, 1, 2)}"></td>
+            <td th:text="${o.paid} ? 'Paid' : 'Due'"></td>
+        </tr>
+        <tr th:if="${charges.isEmpty()}"><td colspan="4" class="muted center">No charges yet.</td></tr>
+        </tbody>
+    </table>
+    <p class="muted" th:if="${patient != null}" th:text="'Insurance on file: ' + ${patient.insuranceProvider} + ', policy ' + ${patient.insurancePolicyNumber}"></p>
+</main>
+</div>
+</body>
+</html>

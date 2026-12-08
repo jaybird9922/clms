@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${o.testType.name})}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('inbox')}"></aside>
+<main class="page">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1 th:text="${o.testType.name} + ' for ' + ${o.patient.fullName}"></h1>
+    <p class="muted" th:text="${o.patient.gender} + ', DOB ' + ${#temporals.format(o.patient.dateOfBirth, 'MM/dd/yyyy')} + ', ' + ${o.patient.patientCode} + ', ' + ${o.insuranceProvider}"></p>
+    <section class="block">
+        <dl class="details">
+            <dt>Result</dt><dd th:text="${o.resultValue != null} ? ${o.resultValue} + ' ' + ${o.testType.units} : 'No result yet'"></dd>
+            <dt>Normal range</dt><dd th:text="${o.testType.normalRange} + ' ' + ${o.testType.units}"></dd>
+            <dt>Interpretation</dt><dd th:text="${o.resultFlag != ''} ? ${o.resultFlag} : '-'"></dd>
+            <dt>Status</dt><dd th:text="${o.status.name() == 'VALIDATED'} ? 'Final (validated by the lab)' : ${o.status.displayName}"></dd>
+            <dt>Sample</dt><dd th:text="${o.testType.sampleType} + ', ' + (${o.sampleId} ?: 'not collected')"></dd>
+            <dt>Collected</dt><dd th:text="${o.collectedAt != null} ? ${#temporals.format(o.collectedAt, 'MM/dd/yyyy h:mm a')} : '-'"></dd>
+            <dt>Resulted</dt><dd th:text="${o.resultsReceivedAt != null} ? ${#temporals.format(o.resultsReceivedAt, 'MM/dd/yyyy h:mm a')} : '-'"></dd>
+            <dt>Machine</dt><dd th:text="${o.machine != null} ? ${o.machine.name} : '-'"></dd>
+        </dl>
+    </section>
+    <section class="block" th:if="${history.size() > 1}">
+        <h2>Earlier results for this test</h2>
+        <table class="table">
+            <tbody>
+            <tr th:each="h : ${history}">
+                <td th:text="${#temporals.format(h.resultsReceivedAt, 'MM/dd/yyyy')}"></td>
+                <td th:text="${h.resultValue} + ' ' + ${h.testType.units}"></td>
+                <td th:text="${h.resultFlag}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <form class="form" th:if="${o.resultAvailable}" th:action="@{/provider/results/{id}/review(id=${o.id})}" method="post">
+        <label>Note to the patient (shown on their results page)
+            <textarea name="note" rows="3" th:text="${o.providerNote}"></textarea></label>
+        <p class="note" th:if="${o.reviewedAt != null}" th:text="'Reviewed ' + ${#temporals.format(o.reviewedAt, 'MM/dd/yyyy h:mm a')}"></p>
+        <div class="actions left"><button class="btn primary" th:text="${o.reviewedAt == null} ? 'Mark reviewed' : 'Save note'"></button></div>
+    </form>
+    <p><a th:href="@{/provider/inbox}">Back to inbox</a></p>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My results')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('myresults')}"></aside>
+<main class="page">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>My test results</h1>
+    <p class="muted">Results show here after the lab has checked them. A result outside the normal range doesn't always
+        mean something is wrong; talk with your doctor about what it means for you.</p>
+    <section class="block" th:each="o : ${ready}">
+        <h2 th:text="${o.testType.name}"></h2>
+        <dl class="details">
+            <dt>Your result</dt><dd th:text="${o.resultValue} + ' ' + ${o.testType.units}"></dd>
+            <dt>Normal range</dt><dd th:text="${o.testType.normalRange} + ' ' + ${o.testType.units}"></dd>
+            <dt>Result is</dt><dd th:text="${o.resultFlag == 'Normal'} ? 'Within the normal range' : (${o.resultFlag} + ' compared with the normal range')"></dd>
+            <dt>Date</dt><dd th:text="${#temporals.format(o.resultsReceivedAt, 'MMMM d, yyyy')}"></dd>
+            <dt>Ordered by</dt><dd th:text="${o.physician.name}"></dd>
+            <dt>Doctor's note</dt><dd th:text="${o.providerNote != null} ? ${o.providerNote} : (${o.reviewedAt != null} ? 'Reviewed, no note.' : 'Your doctor has not reviewed this result yet.')"></dd>
+        </dl>
+    </section>
+    <p class="muted" th:if="${ready.isEmpty()}">No results yet.</p>
+    <section class="block">
+        <h2>Still at the lab</h2>
+        <table class="table">
+            <tbody>
+            <tr th:each="o : ${inProgress}">
+                <td th:text="${o.testType.name}"></td>
+                <td th:text="'Ordered ' + ${#temporals.format(o.reportDate, 'MM/dd/yyyy')}"></td>
+                <td th:text="${o.status.name() == 'PENDING'} ? 'Waiting for your sample' : 'Being tested'"></td>
+            </tr>
+            <tr th:if="${inProgress.isEmpty()}"><td class="muted">Nothing at the lab right now.</td></tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create your password')}"></head>
+<body class="signin">
+<main class="signin-box">
+    <p class="wordmark">CLMS</p>
+    <h1>Create your password</h1>
+    <p class="muted">Welcome, <span th:text="${currentUser.fullName}"></span>. This is your first sign-in, so
+        replace the temporary password with your own.</p>
+    <p class="notice" th:if="${error}" th:text="${error}" role="alert"></p>
+    <form th:action="@{/password/first}" method="post" class="form">
+        <label for="password">New password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" required>
+        <label for="confirm">Repeat new password</label>
+        <input id="confirm" name="confirm" type="password" autocomplete="new-password" required>
+        <p class="note" th:text="${rule}"></p>
+        <button class="btn primary">Save password</button>
+    </form>
+    <form th:action="@{/logout}" method="post"><button class="linkish">Sign out</button></form>
+</main>
+</body>
+</html>

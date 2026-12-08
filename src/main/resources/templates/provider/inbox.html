@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Results inbox')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('inbox')}"></aside>
+<main class="page">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="page-head">
+        <h1>Results inbox</h1>
+        <a th:href="@{/provider/order}" class="btn primary">Order a test</a>
+    </div>
+    <p class="muted">Tests you ordered. Completed results are finished but not validated yet; validated results are final.</p>
+    <section class="block">
+        <h2 th:text="'To review (' + ${toReview.size()} + ')'"></h2>
+        <table class="table">
+            <thead><tr><th>Patient</th><th>Test</th><th>Result</th><th>Status</th><th>Resulted</th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${toReview}">
+                <td><a th:href="@{/provider/results/{id}(id=${o.id})}" th:text="${o.patient.fullName}"></a></td>
+                <td th:text="${o.testType.name}"></td>
+                <td th:text="${o.resultValue} + ' ' + ${o.testType.units} + ' (' + ${o.resultFlag} + ')'"></td>
+                <td th:text="${o.status.displayName}"></td>
+                <td th:text="${#temporals.format(o.resultsReceivedAt, 'MM/dd/yyyy h:mm a')}"></td>
+            </tr>
+            <tr th:if="${toReview.isEmpty()}"><td colspan="5" class="muted center">Nothing to review.</td></tr>
+            </tbody>
+        </table>
+    </section>
+    <section class="block">
+        <h2 th:text="'Still at the lab (' + ${atLab.size()} + ')'"></h2>
+        <table class="table">
+            <thead><tr><th>Patient</th><th>Test</th><th>Status</th><th>Ordered</th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${atLab}">
+                <td th:text="${o.patient.fullName}"></td>
+                <td th:text="${o.testType.name}"></td>
+                <td th:text="${o.status.name() == 'PENDING'} ? 'Waiting for sample' : 'At the analyzer'"></td>
+                <td th:text="${#temporals.format(o.reportDate, 'MM/dd/yyyy')}"></td>
+            </tr>
+            <tr th:if="${atLab.isEmpty()}"><td colspan="4" class="muted center">No tests waiting at the lab.</td></tr>
+            </tbody>
+        </table>
+    </section>
+    <section class="block">
+        <h2>Reviewed</h2>
+        <table class="table">
+            <thead><tr><th>Patient</th><th>Test</th><th>Result</th><th>Reviewed</th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${reviewed}">
+                <td><a th:href="@{/provider/results/{id}(id=${o.id})}" th:text="${o.patient.fullName}"></a></td>
+                <td th:text="${o.testType.name}"></td>
+                <td th:text="${o.resultValue} + ' ' + ${o.testType.units} + ' (' + ${o.resultFlag} + ')'"></td>
+                <td th:text="${#temporals.format(o.reviewedAt, 'MM/dd/yyyy')}"></td>
+            </tr>
+            <tr th:if="${reviewed.isEmpty()}"><td colspan="4" class="muted center">No reviewed results yet.</td></tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</div>
+</body>
+</html>

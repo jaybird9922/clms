@@ -5,6 +5,9 @@ import edu.arizona.clms.model.UserAccount;
 import edu.arizona.clms.service.AccessPolicy;
 import edu.arizona.clms.service.PatientService;
 import edu.arizona.clms.service.Permission;
+import edu.arizona.clms.service.TestOrderService;
+import edu.arizona.clms.service.UserAccountService;
+import edu.arizona.clms.service.UserAccountService.NewAccount;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,24 +21,50 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class PatientController {
 
     private final PatientService patients;
+    private final TestOrderService tests;
+    private final UserAccountService users;
     private final AccessPolicy access;
 
-    public PatientController(PatientService patients, AccessPolicy access) {
+    public PatientController(PatientService patients, TestOrderService tests, UserAccountService users,
+                             AccessPolicy access) {
         this.patients = patients;
+        this.tests = tests;
+        this.users = users;
         this.access = access;
     }
 
     @GetMapping
-    public String list(@RequestParam(required = false) String q, Model model) {
+    public String list(@RequestAttribute("currentUser") UserAccount me,
+                       @RequestParam(required = false) String q, Model model) {
+        access.require(me, Permission.VIEW_TESTS);
         model.addAttribute("patients", patients.search(q));
         model.addAttribute("q", q);
         return "patients/list";
     }
 
+    /** SRS 6.3.5: every sample collected or tested for the patient, visible to all lab personnel. */
     @GetMapping("/{id}")
-    public String view(@PathVariable Long id, Model model) {
+    public String view(@RequestAttribute("currentUser") UserAccount me, @PathVariable Long id, Model model) {
+        access.require(me, Permission.VIEW_TESTS);
         model.addAttribute("patient", patients.get(id));
+        model.addAttribute("orders", tests.forPatient(id));
+        model.addAttribute("logins", users.forPatient(id));
         return "patients/view";
+    }
+
+    @PostMapping("/{id}/portal-login")
+    public String portalLogin(@RequestAttribute("currentUser") UserAccount me, @PathVariable Long id,
+                              @RequestParam(required = false) String username, RedirectAttributes ra) {
+        access.require(me, Permission.EDIT_PATIENTS);
+        try {
+            NewAccount created = users.createPatientLogin(patients.get(id), username, me);
+            ra.addFlashAttribute("success", "Portal login " + created.account().getUsername()
+                    + " created. Temporary password: " + created.temporaryPassword()
+                    + ". The patient creates their own password at first sign-in.");
+        } catch (IllegalArgumentException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/patients/" + id;
     }
 
     @GetMapping("/new")

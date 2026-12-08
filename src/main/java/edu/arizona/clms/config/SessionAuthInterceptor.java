@@ -11,9 +11,8 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import java.util.Optional;
 
 /**
- * MVP 1 sign-in: a user picks their account on /login and its id is kept in the session.
- * Every other page requires a signed-in, active user. Real password authentication
- * replaces the account picker in MVP 2 without changing the controllers.
+ * Every page except sign-in requires an authenticated, active, unlocked user (SRS 6.2.5).
+ * Users with a temporary password are sent to create their own first (SRS 6.2.3).
  */
 @Component
 public class SessionAuthInterceptor implements HandlerInterceptor {
@@ -31,13 +30,18 @@ public class SessionAuthInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest req, HttpServletResponse res, Object handler) throws Exception {
         HttpSession session = req.getSession(false);
         Long id = session == null ? null : (Long) session.getAttribute(SESSION_USER_ID);
-        Optional<UserAccount> user = users.find(id).filter(UserAccount::isActive);
+        Optional<UserAccount> user = users.find(id).filter(UserAccount::isActive).filter(u -> !u.isLocked());
         if (user.isEmpty()) {
             if (session != null) session.invalidate();
             res.sendRedirect(req.getContextPath() + "/login");
             return false;
         }
         req.setAttribute(REQUEST_USER, user.get());
+        String path = req.getRequestURI().substring(req.getContextPath().length());
+        if (user.get().isMustChangePassword() && !path.startsWith("/password/first") && !path.equals("/logout")) {
+            res.sendRedirect(req.getContextPath() + "/password/first");
+            return false;
+        }
         return true;
     }
 }

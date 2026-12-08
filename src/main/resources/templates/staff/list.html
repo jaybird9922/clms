@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Staff')}"></head>
+<head th:replace="~{fragments/layout :: head('Staff accounts')}"></head>
 <body>
 <div class="shell">
 <aside th:replace="~{fragments/layout :: nav('staff')}"></aside>
@@ -18,10 +18,13 @@
             <td><span class="id" th:text="${u.username}"></span></td>
             <td><span class="tag" th:text="${u.role.displayName}"></span></td>
             <td th:text="${u.email}"></td>
-            <td th:text="${u.active} ? 'Active' : 'Inactive'"></td>
-            <td class="right">
-                <form th:if="${u.id != currentUser.id}" th:action="@{/staff/{id}/toggle(id=${u.id})}" method="post">
-                    <button class="btn ghost small" th:text="${u.active} ? 'Deactivate' : 'Activate'"></button>
+            <td th:text="${!u.active} ? 'Inactive' : (${u.locked} ? 'Locked' : (${u.mustChangePassword} ? 'Waiting for first sign-in' : 'Active'))"></td>
+            <td class="right actions-cell">
+                <form th:if="${u.locked}" th:action="@{/staff/{id}/unlock(id=${u.id})}" method="post" class="inline">
+                    <button class="btn small">Unlock</button>
+                </form>
+                <form th:if="${u.id != currentUser.id}" th:action="@{/staff/{id}/toggle(id=${u.id})}" method="post" class="inline">
+                    <button class="btn small" th:text="${u.active} ? 'Deactivate' : 'Activate'"></button>
                 </form>
             </td>
         </tr>

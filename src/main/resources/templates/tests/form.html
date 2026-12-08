@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Enter a test')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('tests')}"></aside>
+<main class="page">
+    <h1>Enter a test</h1>
+    <p class="notice" th:if="${error}" th:text="${error}" role="alert"></p>
+    <form class="form" th:action="@{/tests/new}" method="post">
+        <fieldset class="plain">
+            <legend>How the test came in</legend>
+            <label class="radio" th:each="s : ${sources}">
+                <input type="radio" name="source" th:value="${s}" th:checked="${s == source}"> <span th:text="${s.displayName}"></span>
+            </label>
+        </fieldset>
+        <label>Patient
+            <select name="patientId" required>
+                <option value="">Choose a patient</option>
+                <option th:each="p : ${patients}" th:value="${p.id}" th:selected="${p.id == patientId}"
+                        th:text="${p.lastName} + ', ' + ${p.firstName} + ' (' + ${p.patientCode} + ', DOB ' + ${#temporals.format(p.dateOfBirth, 'MM/dd/yyyy')} + ')'"></option>
+            </select>
+        </label>
+        <label>Ordering physician
+            <select name="physicianId" required>
+                <option value="">Choose the physician</option>
+                <option th:each="d : ${physicians}" th:value="${d.id}" th:selected="${d.id == physicianId}"
+                        th:text="${d.name} + ' (' + ${d.licenseNumber} + ', ' + ${d.phone} + ')'"></option>
+            </select>
+        </label>
+        <label>Test
+            <select name="testTypeId" required>
+                <option value="">Choose a test</option>
+                <option th:each="t : ${testTypes}" th:value="${t.id}" th:selected="${t.id == testTypeId}"
+                        th:text="${t.code} + ' ' + ${t.name} + ' (' + ${t.sampleType} + ', $' + ${#numbers.formatDecimal(t.price, 1, 2)} + ')'"></option>
+            </select>
+        </label>
+        <p class="note">The patient's insurance is copied onto the test. Update the patient first if it has changed.</p>
+        <div class="actions">
+            <a th:href="@{/tests}" class="btn">Cancel</a>
+            <button class="btn primary">Enter test</button>
+        </div>
+    </form>
+</main>
+</div>
+</body>
+</html>

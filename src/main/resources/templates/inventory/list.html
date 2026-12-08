@@ -4,7 +4,7 @@
 <body>
 <div class="shell">
 <aside th:replace="~{fragments/layout :: nav('inventory')}"></aside>
-<main class="page">
+<main class="page wide">
     <div th:replace="~{fragments/layout :: flash}"></div>
     <div class="page-head">
         <h1>Inventory</h1>
@@ -18,15 +18,14 @@
             <td><span th:text="${i.name}"></span>
                 <div class="fine" th:text="${i.type.displayName} + (${i.machine} != null and ${i.machine} != '' ? ', ' + ${i.machine} : '')"></div></td>
             <td><span class="id" th:text="${i.lotNumber}"></span></td>
-            <td>
-                <span th:text="${i.quantity} + ' / ' + ${i.fullStockLevel} + ' ' + ${i.unit} + ' (' + ${i.stockPercent} + '%)'"></span>
-            </td>
+            <td th:text="${i.quantity} + ' / ' + ${i.fullStockLevel} + ' ' + ${i.unit} + ' (' + ${i.stockPercent} + '%)'"></td>
             <td th:text="${#temporals.format(i.expirationDate, 'MM/dd/yyyy')}"></td>
             <td>
-                <span class="status" th:if="${i.expired}">Expired</span>
+                <span class="status" th:if="${i.quantity == 0}">Out of stock</span>
+                <span class="status" th:if="${i.expired and i.quantity > 0}">Expired</span>
                 <span class="status" th:if="${i.expiringSoon}">Expiring</span>
-                <span class="status" th:if="${i.lowStock}">Low stock</span>
-                <span class="status" th:if="${!i.expired and !i.expiringSoon and !i.lowStock}">Ready</span>
+                <span class="status" th:if="${i.lowStock and i.quantity > 0}">Low stock</span>
+                <span class="status" th:if="${!i.expired and !i.expiringSoon and !i.lowStock and i.quantity > 0}">Ready</span>
             </td>
             <td th:if="${@access.can(currentUser,'MANAGE_INVENTORY')}" class="actions-cell">
                 <form th:action="@{/inventory/{id}/receive(id=${i.id})}" method="post" class="inline">
@@ -35,8 +34,16 @@
                     <button class="btn small" th:formaction="@{/inventory/{id}/use(id=${i.id})}">Use</button>
                 </form>
                 <details class="remove">
-                    <summary>Remove lot</summary>
+                    <summary>Order more</summary>
+                    <form th:action="@{/inventory/{id}/order(id=${i.id})}" method="post" class="inline">
+                        <input type="number" name="quantity" min="1" th:value="${i.fullStockLevel - i.quantity > 0 ? i.fullStockLevel - i.quantity : 1}" aria-label="Quantity to order" required>
+                        <button class="btn small">Place order</button>
+                    </form>
+                </details>
+                <details class="remove" th:if="${i.quantity > 0}">
+                    <summary>Remove stock</summary>
                     <form th:action="@{/inventory/{id}/remove(id=${i.id})}" method="post" class="inline">
+                        <input type="number" name="amount" min="1" th:max="${i.quantity}" th:value="${i.quantity}" aria-label="Quantity to remove" required>
                         <input name="reason" placeholder="Reason" aria-label="Removal reason" required>
                         <button class="btn small">Remove</button>
                     </form>
@@ -45,6 +52,31 @@
         </tr>
         </tbody>
     </table>
+
+    <section class="block" th:if="${purchaseOrders != null}">
+        <h2>Purchase orders</h2>
+        <p class="muted" th:if="${purchaseOrders.isEmpty()}">No purchase orders yet. Use Order more on an item.</p>
+        <table class="table" th:unless="${purchaseOrders.isEmpty()}">
+            <thead><tr><th>PO</th><th>Item</th><th>Quantity</th><th>Cost</th><th>Ordered</th><th>Status</th></tr></thead>
+            <tbody>
+            <tr th:each="po : ${purchaseOrders}">
+                <td class="id" th:text="${po.poCode}"></td>
+                <td th:text="${po.item.name}"></td>
+                <td th:text="${po.quantity} + ' ' + ${po.item.unit}"></td>
+                <td th:text="'$' + ${#numbers.formatDecimal(po.totalCost, 1, 2)}"></td>
+                <td th:text="${#temporals.format(po.orderedAt, 'MM/dd/yyyy')} + ' by ' + ${po.orderedBy.username}"></td>
+                <td>
+                    <span th:if="${po.received}" th:text="'Received ' + ${#temporals.format(po.receivedAt, 'MM/dd/yyyy')}"></span>
+                    <form th:unless="${po.received}" th:action="@{/inventory/orders/{id}/receive(id=${po.id})}" method="post" class="inline">
+                        <input name="lot" th:value="${po.item.lotNumber}" aria-label="Lot number" placeholder="Lot">
+                        <input type="date" name="expires" aria-label="Expiration date">
+                        <button class="btn small">Mark received</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
 </main>
 </div>
 </body>

@@ -6,12 +6,11 @@
     <p class="wordmark">CLMS</p>
     <p class="notice" th:if="${error}" th:text="${error}" role="alert"></p>
     <form th:action="@{/login}" method="post" class="form">
-        <label for="userId">Staff account</label>
-        <select id="userId" name="userId" required>
-            <option value="">Choose your account</option>
-            <option th:each="u : ${accounts}" th:value="${u.id}"
-                    th:text="${u.fullName} + ' (' + ${u.role.displayName} + ')'"></option>
-        </select>
+        <label for="username">Username</label>
+        <input id="username" name="username" th:value="${username}" autocomplete="username"
+               autocapitalize="none" spellcheck="false" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
         <button class="btn primary">Sign in</button>
     </form>
 </main>

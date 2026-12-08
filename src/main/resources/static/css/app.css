@@ -245,3 +245,59 @@ details.remove[open] summary { margin-bottom: 0.3rem; }
     .grid2 { grid-template-columns: 1fr; }
     .table { display: block; overflow-x: auto; }
 }
+
+/* ---------- Added for the full feature set ---------- */
+.page.wide { max-width: none; }
+.page-head.tight { margin-bottom: 0.5rem; align-items: center; }
+h2.sub { font-size: var(--step-0); color: var(--ink-2); margin: 1.25rem 0 0.5rem; }
+textarea {
+    display: block; width: 100%; margin-top: 0.3rem; padding: 0.45rem 0.6rem;
+    font: inherit; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--rule); border-radius: 3px; resize: vertical;
+}
+.wide-form { max-width: 56rem; margin-bottom: var(--gap); }
+.wide-form textarea { font-family: Consolas, "Courier New", monospace; font-size: var(--step--1); }
+.narrow-form { max-width: 28rem; }
+fieldset.plain { border: 0; padding: 0; margin: 0.85rem 0 0; }
+fieldset.plain legend { color: var(--ink-2); padding: 0; }
+.form label.radio, label.radio { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem; color: var(--ink); }
+label.radio input, .search input[type="checkbox"], td input[type="checkbox"] { width: auto; min-height: 0; display: inline-block; margin: 0; }
+.inline-label { display: flex; align-items: center; gap: 0.4rem; color: var(--ink-2); white-space: nowrap; }
+.inline-label input { margin: 0; }
+.search select { width: auto; margin: 0; }
+.actions.left { justify-content: flex-start; }
+ul.plain { margin: 0; padding-left: 1.2rem; }
+
+/* Sample label */
+.label {
+    width: 22rem; max-width: 100%; background: var(--surface); border: 1px solid var(--ink);
+    border-radius: 4px; padding: 0.9rem 1rem; margin: 1rem 0;
+}
+.label p { margin: 0 0 0.2rem; }
+.label-name { font-size: var(--step-1); }
+.barcode { display: block; width: 100%; height: 3.5rem; margin-top: 0.6rem; fill: var(--ink); }
+.label-code { text-align: center; letter-spacing: 0.35em; }
+
+/* Receipt */
+.receipt {
+    width: 26rem; max-width: 100%; background: var(--surface); border: 1px solid var(--rule);
+    padding: 1.25rem; margin: 1rem 0; font-family: Consolas, "Courier New", monospace; font-size: var(--step--1);
+}
+.receipt p { margin: 0 0 0.15rem; }
+.receipt hr { border: 0; border-top: 1px dashed var(--rule); margin: 0.6rem 0; }
+.receipt-lines { width: 100%; border-collapse: collapse; }
+.receipt-lines td { padding: 0.1rem 0; vertical-align: top; }
+.receipt-lines tr.sum td { border-top: 1px dashed var(--rule); padding-top: 0.3rem; }
+.sig-img { display: block; max-width: 100%; height: 5rem; border: 1px solid var(--rule-soft); }
+
+/* Signature pad */
+.sig { display: block; width: 100%; height: 8rem; background: var(--surface); border: 1px dashed var(--ink-2); border-radius: 3px; touch-action: none; margin-bottom: 0.6rem; }
+
+/* Printing: only the label or receipt */
+@media print {
+    .rail, .no-print { display: none !important; }
+    .shell { display: block; }
+    .page { padding: 0; }
+    body { background: #fff; }
+    .label, .receipt { border: 0; margin: 0; }
+}

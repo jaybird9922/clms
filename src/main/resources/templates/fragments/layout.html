@@ -11,21 +11,41 @@
 <aside th:fragment="nav(active)" class="rail">
     <a class="wordmark" th:href="@{/}">CLMS</a>
     <nav>
-        <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'on'">Worklist</a>
-        <a th:href="@{/patients}" th:classappend="${active == 'patients'} ? 'on'">Patients</a>
+        <th:block th:if="${@access.can(currentUser,'VIEW_TESTS')}">
+            <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'on'">Worklist</a>
+            <a th:href="@{/patients}" th:classappend="${active == 'patients'} ? 'on'">Patients</a>
+            <a th:href="@{/tests}" th:classappend="${active == 'tests'} ? 'on'">Tests</a>
+        </th:block>
+        <a th:if="${@access.can(currentUser,'COLLECT_SAMPLES')}" th:href="@{/collect}"
+           th:classappend="${active == 'collect'} ? 'on'">Collect samples</a>
+        <a th:if="${@access.can(currentUser,'IMPORT_RESULTS')}" th:href="@{/results}"
+           th:classappend="${active == 'results'} ? 'on'">Analyzer results</a>
         <a th:if="${@access.can(currentUser,'CHECK_AVAILABILITY')}" th:href="@{/inventory/availability}"
            th:classappend="${active == 'availability'} ? 'on'">Check availability</a>
         <a th:if="${@access.can(currentUser,'VIEW_INVENTORY')}" th:href="@{/inventory}"
            th:classappend="${active == 'inventory'} ? 'on'">Inventory</a>
+        <a th:if="${@access.can(currentUser,'PROCESS_SALES')}" th:href="@{/pos}"
+           th:classappend="${active == 'pos'} ? 'on'">Point of sale</a>
+        <a th:if="${@access.canAny(currentUser,'FINANCIAL_REPORTS','OPERATIONAL_REPORTS')}" th:href="@{/reports}"
+           th:classappend="${active == 'reports'} ? 'on'">Reports</a>
         <a th:if="${@access.can(currentUser,'MANAGE_STAFF')}" th:href="@{/staff}"
            th:classappend="${active == 'staff'} ? 'on'">Staff accounts</a>
         <a th:if="${@access.can(currentUser,'VIEW_ACTIVITY_LOG')}" th:href="@{/activity}"
            th:classappend="${active == 'activity'} ? 'on'">Activity log</a>
+        <th:block th:if="${@access.can(currentUser,'PROVIDER_PORTAL')}">
+            <a th:href="@{/provider/inbox}" th:classappend="${active == 'inbox'} ? 'on'">Results inbox</a>
+            <a th:href="@{/provider/order}" th:classappend="${active == 'order'} ? 'on'">Order a test</a>
+        </th:block>
+        <th:block th:if="${@access.can(currentUser,'PATIENT_PORTAL')}">
+            <a th:href="@{/my/results}" th:classappend="${active == 'myresults'} ? 'on'">My results</a>
+            <a th:href="@{/my/bills}" th:classappend="${active == 'mybills'} ? 'on'">Billing</a>
+        </th:block>
         <a th:href="@{/lab}" th:classappend="${active == 'lab'} ? 'on'">Lab information</a>
     </nav>
     <div class="who" th:if="${currentUser != null}">
         <span class="name" th:text="${currentUser.fullName}">Name</span>
         <span th:text="${currentUser.role.displayName}">Role</span>
+        <a class="linkish" th:href="@{/account/password}">Change password</a>
         <form th:action="@{/logout}" method="post"><button class="linkish">Sign out</button></form>
     </div>
 </aside>
@@ -34,6 +54,23 @@
     <p class="notice ok" th:if="${success}" th:text="${success}" role="status"></p>
     <p class="notice bad" th:if="${error}" th:text="${error}" role="alert"></p>
 </div>
+
+<table th:fragment="orders(list, showPatient)" class="table">
+    <thead><tr><th>Report</th><th th:if="${showPatient}">Patient</th><th>Test</th><th>Sample</th>
+        <th>Result</th><th>Status</th><th>Entered</th></tr></thead>
+    <tbody>
+    <tr th:each="o : ${list}">
+        <td><a class="id" th:href="@{/tests/{id}(id=${o.id})}" th:text="${o.reportCode}"></a></td>
+        <td th:if="${showPatient}" th:text="${o.patient.fullName}"></td>
+        <td th:text="${o.testType.name} + ' (' + ${o.testType.code} + ')'"></td>
+        <td class="id" th:text="${o.sampleId} ?: '-'"></td>
+        <td th:text="${o.resultValue != null} ? ${o.resultValue} + ' ' + ${o.testType.units} + ' (' + ${o.resultFlag} + ')' : '-'"></td>
+        <td><span class="status" th:text="${o.status.displayName}"></span></td>
+        <td th:text="${#temporals.format(o.reportDate, 'MM/dd/yyyy h:mm a')}"></td>
+    </tr>
+    <tr th:if="${list.isEmpty()}"><td colspan="7" class="muted center">No tests.</td></tr>
+    </tbody>
+</table>
 
 </body>
 </html>

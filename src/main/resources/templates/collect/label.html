@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sample label')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('collect')}"></aside>
+<main class="page">
+    <h1 class="no-print">Barcode label</h1>
+    <p class="muted no-print">This label prints once. Stick it on the sample and load the sample into
+        <span th:text="${o.machine != null} ? ${o.machine.name} : 'the analyzer'"></span>.</p>
+    <div class="label print-area">
+        <p class="label-name" th:text="${o.patient.lastName} + ', ' + ${o.patient.firstName}"></p>
+        <p th:text="'DOB ' + ${#temporals.format(o.patient.dateOfBirth, 'MM/dd/yyyy')} + '   ' + ${o.patient.patientCode}"></p>
+        <p th:text="${o.testType.name} + ' (' + ${o.testType.code} + '), ' + ${o.testType.sampleType}"></p>
+        <p th:text="'Collected ' + ${#temporals.format(o.collectedAt, 'MM/dd/yyyy h:mm a')}"></p>
+        <div th:utext="${barcodeSvg}"></div>
+        <p class="label-code" th:text="${o.sampleId}"></p>
+    </div>
+    <div class="actions left no-print">
+        <button class="btn primary" type="button" onclick="window.print()">Print label</button>
+        <a class="btn" th:href="@{/collect}">Back to collection</a>
+    </div>
+</main>
+</div>
+</body>
+</html>

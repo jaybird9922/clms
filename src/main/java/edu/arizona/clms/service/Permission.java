@@ -13,13 +13,24 @@ import static edu.arizona.clms.model.UserRole.*;
  */
 public enum Permission {
     EDIT_LAB_INFO(EnumSet.of(LAB_MANAGER)),                                         // 6.1.1
-    MANAGE_STAFF(EnumSet.of(LAB_MANAGER)),                                          // 6.2.1
+    MANAGE_STAFF(EnumSet.of(LAB_MANAGER)),                                          // 6.2.1, 6.2.7
     EDIT_PATIENTS(EnumSet.of(LAB_MANAGER, SPECIMEN_COLLECTOR, LAB_TECHNICIAN, CASHIER)), // 6.1.4
     DELETE_PATIENTS(EnumSet.of(LAB_MANAGER, SPECIMEN_COLLECTOR)),                   // 6.1.5
-    VIEW_INVENTORY(EnumSet.of(LAB_MANAGER, SPECIMEN_COLLECTOR, LAB_TECHNICIAN)),    // 6.4.1
-    MANAGE_INVENTORY(EnumSet.of(LAB_MANAGER)),                                      // 6.4.4, 6.4.5, 6.4.7
+    VIEW_TESTS(EnumSet.of(LAB_MANAGER, SPECIMEN_COLLECTOR, LAB_TECHNICIAN, CASHIER)),    // 6.3.5
+    ENTER_TESTS(EnumSet.of(LAB_MANAGER, SPECIMEN_COLLECTOR, LAB_TECHNICIAN, CASHIER)),   // 6.3.1, 6.3.2
     CHECK_AVAILABILITY(EnumSet.of(SPECIMEN_COLLECTOR)),                             // 6.3.3
-    VIEW_ACTIVITY_LOG(EnumSet.of(LAB_MANAGER));                                     // 6.5.1
+    COLLECT_SAMPLES(EnumSet.of(SPECIMEN_COLLECTOR)),                                // 6.3.4
+    IMPORT_RESULTS(EnumSet.of(LAB_TECHNICIAN, LAB_MANAGER)),                        // 6.3.5
+    VALIDATE_RESULTS(EnumSet.of(LAB_TECHNICIAN, LAB_MANAGER)),                      // ConOps: result validation
+    VIEW_INVENTORY(EnumSet.of(LAB_MANAGER, SPECIMEN_COLLECTOR, LAB_TECHNICIAN)),    // 6.4.1
+    MANAGE_INVENTORY(EnumSet.of(LAB_MANAGER)),                                      // 6.4.3, 6.4.4, 6.4.5, 6.4.7
+    PROCESS_SALES(EnumSet.of(CASHIER, LAB_MANAGER)),                                // 6.6.1
+    FINANCIAL_REPORTS(EnumSet.of(LAB_MANAGER)),                                     // 6.5.2
+    INVENTORY_REPORTS(EnumSet.of(LAB_MANAGER)),                                     // 6.5.3
+    OPERATIONAL_REPORTS(EnumSet.of(LAB_TECHNICIAN, LAB_MANAGER)),                   // 6.5.4
+    VIEW_ACTIVITY_LOG(EnumSet.of(LAB_MANAGER)),                                     // 6.3.6, 6.5.1
+    PROVIDER_PORTAL(EnumSet.of(HEALTHCARE_PROVIDER)),
+    PATIENT_PORTAL(EnumSet.of(PATIENT));
 
     private final Set<UserRole> roles;
 

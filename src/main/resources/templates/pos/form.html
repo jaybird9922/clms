@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Point of sale')}"></head>
+<body>
+<div class="shell">
+<aside th:replace="~{fragments/layout :: nav('pos')}"></aside>
+<main class="page">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <h1>Point of sale</h1>
+    <p class="muted">Charge one patient at a time for tests whose samples were taken. The customer signs for every sample,
+        on screen or on the paper slip.</p>
+    <form th:action="@{/pos/charge}" method="post" id="posForm">
+        <section class="block">
+            <h2>1. Choose tests</h2>
+            <table class="table">
+                <thead><tr><th></th><th>Report</th><th>Patient</th><th>Test</th><th>Sample</th><th class="right">Price</th></tr></thead>
+                <tbody>
+                <tr th:each="o : ${orders}">
+                    <td><input type="checkbox" name="orderIds" th:value="${o.id}" th:attr="data-price=${o.testType.price}"
+                               aria-label="Select test" class="pick"></td>
+                    <td class="id" th:text="${o.reportCode}"></td>
+                    <td th:text="${o.patient.fullName}"></td>
+                    <td th:text="${o.testType.name}"></td>
+                    <td class="id" th:text="${o.sampleId}"></td>
+                    <td class="right" th:text="'$' + ${#numbers.formatDecimal(o.testType.price, 1, 2)}"></td>
+                </tr>
+                <tr th:if="${orders.isEmpty()}"><td colspan="6" class="muted center">Nothing to charge. Tests appear here once the sample is taken.</td></tr>
+                </tbody>
+            </table>
+            <p>Total: <span id="total">$0.00</span></p>
+        </section>
+        <section class="block">
+            <h2>2. Payment</h2>
+            <div class="grid2">
+                <label>Payment method
+                    <select name="method" required>
+                        <option th:each="m : ${methods}" th:value="${m}" th:text="${m.displayName}"></option>
+                    </select>
+                </label>
+                <label>Cash received (cash only)
+                    <input type="number" name="tendered" step="0.01" min="0">
+                </label>
+            </div>
+        </section>
+        <section class="block">
+            <h2>3. Customer signature</h2>
+            <canvas id="sig" class="sig" aria-label="Signature pad"></canvas>
+            <input type="hidden" name="signature" id="signature">
+            <div class="row">
+                <button type="button" class="btn small" id="clearSig">Clear</button>
+                <label class="radio"><input type="checkbox" name="signedOnPaper" value="true"> Customer signed the paper slip instead</label>
+            </div>
+        </section>
+        <div class="actions left"><button class="btn primary">Charge and print receipt</button></div>
+    </form>
+</main>
+</div>
+<script th:src="@{/js/pos.js}"></script>
+</body>
+</html>

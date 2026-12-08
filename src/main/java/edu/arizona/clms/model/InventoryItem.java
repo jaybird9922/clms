@@ -12,6 +12,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.format.annotation.DateTimeFormat;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /** Reagent, test kit or consumable tracked by lot (SRS 6.4.x). */
@@ -51,6 +52,9 @@ public class InventoryItem {
     @NotBlank(message = "Unit is required")
     private String unit;
 
+    @Min(value = 0, message = "Unit cost cannot be negative")
+    private BigDecimal unitCost = BigDecimal.ZERO;
+
     @NotNull(message = "Expiration date is required")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate expirationDate;
@@ -79,6 +83,10 @@ public class InventoryItem {
         return (int) Math.round(100.0 * quantity / fullStockLevel);
     }
 
+    public BigDecimal getStockValue() {
+        return unitCost == null || quantity == null ? BigDecimal.ZERO : unitCost.multiply(BigDecimal.valueOf(quantity));
+    }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getName() { return name; }
@@ -95,6 +103,8 @@ public class InventoryItem {
     public void setFullStockLevel(Integer fullStockLevel) { this.fullStockLevel = fullStockLevel; }
     public String getUnit() { return unit; }
     public void setUnit(String unit) { this.unit = unit; }
+    public BigDecimal getUnitCost() { return unitCost; }
+    public void setUnitCost(BigDecimal unitCost) { this.unitCost = unitCost; }
     public LocalDate getExpirationDate() { return expirationDate; }
     public void setExpirationDate(LocalDate expirationDate) { this.expirationDate = expirationDate; }
 }

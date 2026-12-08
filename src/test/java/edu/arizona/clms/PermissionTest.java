@@ -36,4 +36,19 @@ class PermissionTest {
         assertTrue(Permission.CHECK_AVAILABILITY.allows(SPECIMEN_COLLECTOR));
         assertFalse(Permission.CHECK_AVAILABILITY.allows(LAB_MANAGER));
     }
+
+    @Test
+    void onlyCollectorPrintsBarcodes() {               // SRS 6.3.4
+        assertTrue(Permission.COLLECT_SAMPLES.allows(SPECIMEN_COLLECTOR));
+        assertFalse(Permission.COLLECT_SAMPLES.allows(LAB_MANAGER));
+        assertFalse(Permission.COLLECT_SAMPLES.allows(LAB_TECHNICIAN));
+    }
+
+    @Test
+    void reportsByRole() {                             // SRS 6.5.2 - 6.5.4
+        assertTrue(Permission.FINANCIAL_REPORTS.allows(LAB_MANAGER));
+        assertFalse(Permission.FINANCIAL_REPORTS.allows(LAB_TECHNICIAN));
+        assertTrue(Permission.OPERATIONAL_REPORTS.allows(LAB_TECHNICIAN));
+        assertFalse(Permission.MANAGE_INVENTORY.allows(SPECIMEN_COLLECTOR));   // 6.4.3 ordering
+    }
 }
