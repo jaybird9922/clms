@@ -3,49 +3,53 @@
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${title} + ' – CLMS'">CLMS</title>
+    <title th:text="${title} + ' – Dijla'">Dijla</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
 
 <aside th:fragment="nav(active)" class="rail">
-    <a class="wordmark" th:href="@{/}">CLMS</a>
-    <nav>
+    <svg th:replace="~{fragments/icons :: sprite}"></svg>
+    <a class="wordmark" th:href="@{/}" aria-label="Dijla home"><svg class="logo-drop" aria-hidden="true"><use href="#i-drop"/></svg>dijla</a>
+    <nav aria-label="Main">
         <th:block th:if="${@access.can(currentUser,'VIEW_TESTS')}">
-            <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'on'">Worklist</a>
-            <a th:href="@{/patients}" th:classappend="${active == 'patients'} ? 'on'">Patients</a>
-            <a th:href="@{/tests}" th:classappend="${active == 'tests'} ? 'on'">Tests</a>
+            <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'on'"><svg class="ni" aria-hidden="true"><use href="#i-heart"/></svg>Worklist</a>
+            <a th:href="@{/patients}" th:classappend="${active == 'patients'} ? 'on'"><svg class="ni" aria-hidden="true"><use href="#i-drop"/></svg>Patients</a>
+            <a th:href="@{/tests}" th:classappend="${active == 'tests'} ? 'on'"><svg class="ni" aria-hidden="true"><use href="#i-clip"/></svg>Tests</a>
         </th:block>
         <a th:if="${@access.can(currentUser,'COLLECT_SAMPLES')}" th:href="@{/collect}"
-           th:classappend="${active == 'collect'} ? 'on'">Collect samples</a>
+           th:classappend="${active == 'collect'} ? 'on'"><svg class="ni" aria-hidden="true"><use href="#i-needle"/></svg>Collect samples</a>
         <a th:if="${@access.can(currentUser,'IMPORT_RESULTS')}" th:href="@{/results}"
-           th:classappend="${active == 'results'} ? 'on'">Analyzer results</a>
+           th:classappend="${active == 'results'} ? 'on'"><svg class="ni" aria-hidden="true"><use href="#i-micro"/></svg>Analyzer results</a>
         <a th:if="${@access.can(currentUser,'CHECK_AVAILABILITY')}" th:href="@{/inventory/availability}"
-           th:classappend="${active == 'availability'} ? 'on'">Check availability</a>
+           th:classappend="${active == 'availability'} ? 'on'"><svg class="ni" aria-hidden="true"><use href="#i-pill"/></svg>Check availability</a>
         <a th:if="${@access.can(currentUser,'VIEW_INVENTORY')}" th:href="@{/inventory}"
-           th:classappend="${active == 'inventory'} ? 'on'">Inventory</a>
+           th:classappend="${active == 'inventory'} ? 'on'"><svg class="ni" aria-hidden="true"><use href="#i-flask"/></svg>Inventory</a>
         <a th:if="${@access.can(currentUser,'PROCESS_SALES')}" th:href="@{/pos}"
-           th:classappend="${active == 'pos'} ? 'on'">Point of sale</a>
+           th:classappend="${active == 'pos'} ? 'on'"><svg class="ni" aria-hidden="true"><use href="#i-receipt"/></svg>Point of sale</a>
         <a th:if="${@access.canAny(currentUser,'FINANCIAL_REPORTS','OPERATIONAL_REPORTS')}" th:href="@{/reports}"
-           th:classappend="${active == 'reports'} ? 'on'">Reports</a>
+           th:classappend="${active == 'reports'} ? 'on'"><svg class="ni" aria-hidden="true"><use href="#i-spark"/></svg>Reports</a>
         <a th:if="${@access.can(currentUser,'MANAGE_STAFF')}" th:href="@{/staff}"
-           th:classappend="${active == 'staff'} ? 'on'">Staff accounts</a>
+           th:classappend="${active == 'staff'} ? 'on'"><svg class="ni" aria-hidden="true"><use href="#i-key"/></svg>Staff accounts</a>
         <a th:if="${@access.can(currentUser,'VIEW_ACTIVITY_LOG')}" th:href="@{/activity}"
-           th:classappend="${active == 'activity'} ? 'on'">Activity log</a>
+           th:classappend="${active == 'activity'} ? 'on'"><svg class="ni" aria-hidden="true"><use href="#i-band"/></svg>Activity log</a>
         <th:block th:if="${@access.can(currentUser,'PROVIDER_PORTAL')}">
-            <a th:href="@{/provider/inbox}" th:classappend="${active == 'inbox'} ? 'on'">Results inbox</a>
-            <a th:href="@{/provider/order}" th:classappend="${active == 'order'} ? 'on'">Order a test</a>
+            <a th:href="@{/provider/inbox}" th:classappend="${active == 'inbox'} ? 'on'"><svg class="ni" aria-hidden="true"><use href="#i-tube"/></svg>Results inbox</a>
+            <a th:href="@{/provider/order}" th:classappend="${active == 'order'} ? 'on'"><svg class="ni" aria-hidden="true"><use href="#i-needle"/></svg>Order a test</a>
         </th:block>
         <th:block th:if="${@access.can(currentUser,'PATIENT_PORTAL')}">
-            <a th:href="@{/my/results}" th:classappend="${active == 'myresults'} ? 'on'">My results</a>
-            <a th:href="@{/my/bills}" th:classappend="${active == 'mybills'} ? 'on'">Billing</a>
+            <a th:href="@{/my/results}" th:classappend="${active == 'myresults'} ? 'on'"><svg class="ni" aria-hidden="true"><use href="#i-tube"/></svg>My results</a>
+            <a th:href="@{/my/bills}" th:classappend="${active == 'mybills'} ? 'on'"><svg class="ni" aria-hidden="true"><use href="#i-receipt"/></svg>Billing</a>
         </th:block>
-        <a th:href="@{/lab}" th:classappend="${active == 'lab'} ? 'on'">Lab information</a>
+        <a th:href="@{/lab}" th:classappend="${active == 'lab'} ? 'on'"><svg class="ni" aria-hidden="true"><use href="#i-doc"/></svg>Lab info</a>
     </nav>
     <div class="who" th:if="${currentUser != null}">
-        <span class="name" th:text="${currentUser.fullName}">Name</span>
-        <span th:text="${currentUser.role.displayName}">Role</span>
-        <a class="linkish" th:href="@{/account/password}">Change password</a>
+        <span class="avatar" aria-hidden="true" th:text="${#strings.substring(currentUser.fullName.replace('Dr. ',''),0,1)}">M</span>
+        <span class="who-text">
+            <span class="name" th:text="${currentUser.fullName}">Name</span>
+            <span class="role" th:text="${currentUser.role.displayName}">Role</span>
+        </span>
+        <a class="linkish" th:href="@{/account/password}">Password</a>
         <form th:action="@{/logout}" method="post"><button class="linkish">Sign out</button></form>
     </div>
 </aside>
@@ -64,8 +68,13 @@
         <td th:if="${showPatient}" th:text="${o.patient.fullName}"></td>
         <td th:text="${o.testType.name} + ' (' + ${o.testType.code} + ')'"></td>
         <td class="id" th:text="${o.sampleId} ?: '-'"></td>
-        <td th:text="${o.resultValue != null} ? ${o.resultValue} + ' ' + ${o.testType.units} + ' (' + ${o.resultFlag} + ')' : '-'"></td>
-        <td><span class="status" th:text="${o.status.displayName}"></span></td>
+        <td>
+            <span th:if="${o.resultValue != null}" th:text="${o.resultValue} + ' ' + ${o.testType.units}"></span>
+            <span th:if="${o.resultValue != null}" class="pill"
+                  th:classappend="${o.resultFlag == 'Normal'} ? 'ok' : 'bad'" th:text="${o.resultFlag}"></span>
+            <span th:if="${o.resultValue == null}">-</span>
+        </td>
+        <td><span class="pill" th:classappend="${'st-' + o.status.name().toLowerCase()}" th:text="${o.status.displayName}"></span></td>
         <td th:text="${#temporals.format(o.reportDate, 'MM/dd/yyyy h:mm a')}"></td>
     </tr>
     <tr th:if="${list.isEmpty()}"><td colspan="7" class="muted center">No tests.</td></tr>

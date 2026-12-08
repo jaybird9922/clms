@@ -50,10 +50,10 @@ public class DataSeeder implements CommandLineRunner {
         LocalDateTime now = LocalDateTime.now();
 
         LabInfo lab = new LabInfo();
-        lab.setName("Desert Diagnostics Clinical Laboratory");
-        lab.setWebsite("https://desertdiagnostics.example.com");
+        lab.setName("Dijla Clinical Laboratory");
+        lab.setWebsite("https://dijlalab.example.com");
         lab.setAddress("1200 E University Blvd, Tucson, AZ 85721");
-        lab.setOwner("Desert Diagnostics LLC");
+        lab.setOwner("Dijla Laboratory LLC");
         lab.setPhone("(520) 555-0140");
         lab.setWorkingHours("Mon-Fri 7:00 AM - 6:00 PM, Sat 8:00 AM - 12:00 PM");
         labs.save(lab);
@@ -80,10 +80,10 @@ public class DataSeeder implements CommandLineRunner {
         Physician lee = physician("Dr. Alan Lee", "AZ-MD-31877", "(520) 555-0190", "alee@tucsonclinic.example.com");
         Physician chen = physician("Dr. Sofia Chen", "AZ-MD-40211", "(520) 555-0191", "schen@tucsonclinic.example.com");
 
-        UserAccount manager = user("mmanager", "Maria Manager", "maria@desertdiagnostics.example.com", UserRole.LAB_MANAGER, "Manager#1");
-        UserAccount collector = user("ccollector", "Carlos Collector", "carlos@desertdiagnostics.example.com", UserRole.SPECIMEN_COLLECTOR, "Collect#1");
-        UserAccount tech = user("ttech", "Tara Technician", "tara@desertdiagnostics.example.com", UserRole.LAB_TECHNICIAN, "Tech#1");
-        UserAccount cashier = user("ccashier", "Chris Cashier", "chris@desertdiagnostics.example.com", UserRole.CASHIER, "Cashier#1");
+        UserAccount manager = user("mmanager", "Maria Manager", "maria@dijlalab.example.com", UserRole.LAB_MANAGER, "Manager#1");
+        UserAccount collector = user("ccollector", "Carlos Collector", "carlos@dijlalab.example.com", UserRole.SPECIMEN_COLLECTOR, "Collect#1");
+        UserAccount tech = user("ttech", "Tara Technician", "tara@dijlalab.example.com", UserRole.LAB_TECHNICIAN, "Tech#1");
+        UserAccount cashier = user("ccashier", "Chris Cashier", "chris@dijlalab.example.com", UserRole.CASHIER, "Cashier#1");
         UserAccount drlee = user("drlee", "Dr. Alan Lee", lee.getEmail(), UserRole.HEALTHCARE_PROVIDER, "Provider#1");
         drlee.setPhysician(lee);
         users.save(drlee);

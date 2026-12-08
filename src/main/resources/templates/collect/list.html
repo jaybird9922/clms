@@ -20,7 +20,7 @@
                 <td class="id" th:text="${l.item().lotNumber}"></td>
                 <td th:text="${l.item().quantity} + ' ' + ${l.item().unit}"></td>
                 <td th:text="${#temporals.format(l.item().expirationDate, 'MM/dd/yyyy')}"></td>
-                <td th:text="${l.ok()} ? 'Available' : ${l.problem()}"></td>
+                <td><span class="pill ok" th:if="${l.ok()}">Available</span><span class="pill bad" th:unless="${l.ok()}" th:text="${l.problem()}"></span></td>
             </tr>
             </tbody>
         </table>

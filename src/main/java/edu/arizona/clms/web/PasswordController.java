@@ -39,7 +39,7 @@ public class PasswordController {
             model.addAttribute("rule", PasswordPolicy.RULE);
             return "password/first";
         }
-        ra.addFlashAttribute("success", "Password saved. Welcome to CLMS.");
+        ra.addFlashAttribute("success", "Password saved. Welcome to Dijla.");
         return "redirect:/";
     }
 

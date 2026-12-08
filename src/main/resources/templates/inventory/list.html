@@ -21,11 +21,11 @@
             <td th:text="${i.quantity} + ' / ' + ${i.fullStockLevel} + ' ' + ${i.unit} + ' (' + ${i.stockPercent} + '%)'"></td>
             <td th:text="${#temporals.format(i.expirationDate, 'MM/dd/yyyy')}"></td>
             <td>
-                <span class="status" th:if="${i.quantity == 0}">Out of stock</span>
-                <span class="status" th:if="${i.expired and i.quantity > 0}">Expired</span>
-                <span class="status" th:if="${i.expiringSoon}">Expiring</span>
-                <span class="status" th:if="${i.lowStock and i.quantity > 0}">Low stock</span>
-                <span class="status" th:if="${!i.expired and !i.expiringSoon and !i.lowStock and i.quantity > 0}">Ready</span>
+                <span class="pill bad" th:if="${i.quantity == 0}">Out of stock</span>
+                <span class="pill bad" th:if="${i.expired and i.quantity > 0}">Expired</span>
+                <span class="pill warn" th:if="${i.expiringSoon}">Expiring</span>
+                <span class="pill warn" th:if="${i.lowStock and i.quantity > 0}">Low stock</span>
+                <span class="pill ok" th:if="${!i.expired and !i.expiringSoon and !i.lowStock and i.quantity > 0}">Ready</span>
             </td>
             <td th:if="${@access.can(currentUser,'MANAGE_INVENTORY')}" class="actions-cell">
                 <form th:action="@{/inventory/{id}/receive(id=${i.id})}" method="post" class="inline">

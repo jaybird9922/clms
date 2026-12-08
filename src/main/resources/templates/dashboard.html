@@ -9,22 +9,19 @@
     <header class="page-head">
         <div>
             <h1 th:text="${lab.name}">Lab</h1>
-            <p class="muted"><span th:text="${patientCount}">0</span> patients on file</p>
+            <p class="muted" th:text="'Signed in as ' + ${currentUser.fullName} + ', ' + ${currentUser.role.displayName}"></p>
         </div>
     </header>
 
-    <section class="block">
-        <h2>Tests in progress</h2>
-        <table class="table">
-            <tbody>
-            <tr><td>Waiting for collection</td><td class="right" th:text="${pendingCount}"></td>
-                <td class="right"><a th:href="@{/tests(status='PENDING')}">View</a></td></tr>
-            <tr><td>Collected, waiting for results</td><td class="right" th:text="${collectedCount}"></td>
-                <td class="right"><a th:href="@{/tests(status='COLLECTED')}">View</a></td></tr>
-            <tr><td>Results waiting for validation</td><td class="right" th:text="${completedCount}"></td>
-                <td class="right"><a th:href="@{/tests(status='COMPLETED')}">View</a></td></tr>
-            </tbody>
-        </table>
+    <section class="stats">
+        <a class="stat" style="--c:var(--butter)" th:href="@{/tests(status='PENDING')}">
+            <b th:text="${pendingCount}">0</b><span>Waiting for collection</span></a>
+        <a class="stat" style="--c:var(--sky)" th:href="@{/tests(status='COLLECTED')}">
+            <b th:text="${collectedCount}">0</b><span>Collected, waiting for results</span></a>
+        <a class="stat" style="--c:var(--lilac)" th:href="@{/tests(status='COMPLETED')}">
+            <b th:text="${completedCount}">0</b><span>Results waiting for validation</span></a>
+        <a class="stat" style="--c:var(--mint)" th:href="@{/patients}">
+            <b th:text="${patientCount}">0</b><span>Patients on file</span></a>
     </section>
 
     <section class="block">
@@ -62,19 +59,19 @@
             <thead><tr><th>Status</th><th>Item</th><th>Lot</th><th>Detail</th></tr></thead>
             <tbody>
             <tr th:each="i : ${expired}">
-                <td><span class="status">Expired</span></td>
+                <td><span class="pill bad">Expired</span></td>
                 <td th:text="${i.name}"></td>
                 <td class="id" th:text="${i.lotNumber}"></td>
                 <td th:text="'Expired ' + ${#temporals.format(i.expirationDate, 'MMM d')} + '. Remove from use.'"></td>
             </tr>
             <tr th:each="i : ${expiringSoon}">
-                <td><span class="status">Expiring</span></td>
+                <td><span class="pill warn">Expiring</span></td>
                 <td th:text="${i.name}"></td>
                 <td class="id" th:text="${i.lotNumber}"></td>
                 <td th:text="'Expires ' + ${#temporals.format(i.expirationDate, 'MMM d, yyyy')}"></td>
             </tr>
             <tr th:each="i : ${lowStock}">
-                <td><span class="status">Low stock</span></td>
+                <td><span class="pill warn">Low stock</span></td>
                 <td th:text="${i.name}"></td>
                 <td class="id" th:text="${i.lotNumber}"></td>
                 <td th:text="${i.quantity} + ' ' + ${i.unit} + ' left (' + ${i.stockPercent} + '%) for ' + ${machinesByItem[i.id]}"></td>

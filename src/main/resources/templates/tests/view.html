@@ -58,8 +58,8 @@
                 <dt>Test</dt><dd th:text="${o.testType.name} + ' (' + ${o.testType.code} + ')'"></dd>
                 <dt>Result</dt><dd th:text="${o.resultValue != null} ? ${o.resultValue} + ' ' + ${o.testType.units} : '-'"></dd>
                 <dt>Normal range</dt><dd th:text="${o.testType.normalRange} + ' ' + ${o.testType.units}"></dd>
-                <dt>Interpretation</dt><dd th:text="${o.resultFlag != ''} ? ${o.resultFlag} : '-'"></dd>
-                <dt>Status</dt><dd th:text="${o.status.displayName}"></dd>
+                <dt>Interpretation</dt><dd><span class="pill" th:if="${o.resultFlag != ''}" th:classappend="${o.resultFlag == 'Normal'} ? 'ok' : 'bad'" th:text="${o.resultFlag}"></span><span th:if="${o.resultFlag == ''}">-</span></dd>
+                <dt>Status</dt><dd><span class="pill" th:classappend="${'st-' + o.status.name().toLowerCase()}" th:text="${o.status.displayName}"></span></dd>
                 <dt>Results received</dt><dd th:text="${o.resultsReceivedAt != null} ? ${#temporals.format(o.resultsReceivedAt, 'MM/dd/yyyy h:mm a')} : '-'"></dd>
                 <dt>Validated by</dt><dd th:text="${o.validatedBy != null} ? ${o.validatedBy.fullName} + ', ' + ${#temporals.format(o.validatedAt, 'MM/dd/yyyy h:mm a')} : '-'"></dd>
                 <dt>Provider note</dt><dd th:text="${o.providerNote} ?: '-'"></dd>

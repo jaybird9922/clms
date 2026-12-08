@@ -14,7 +14,9 @@
         <dl class="details">
             <dt>Your result</dt><dd th:text="${o.resultValue} + ' ' + ${o.testType.units}"></dd>
             <dt>Normal range</dt><dd th:text="${o.testType.normalRange} + ' ' + ${o.testType.units}"></dd>
-            <dt>Result is</dt><dd th:text="${o.resultFlag == 'Normal'} ? 'Within the normal range' : (${o.resultFlag} + ' compared with the normal range')"></dd>
+            <dt>Result is</dt><dd><span class="pill" th:classappend="${o.resultFlag == 'Normal'} ? 'ok' : 'bad'"
+                th:text="${o.resultFlag == 'Normal'} ? 'Normal' : ${o.resultFlag}"></span>
+                <span th:text="${o.resultFlag == 'Normal'} ? 'Within the normal range.' : 'Outside the normal range. Your doctor will follow up.'"></span></dd>
             <dt>Date</dt><dd th:text="${#temporals.format(o.resultsReceivedAt, 'MMMM d, yyyy')}"></dd>
             <dt>Ordered by</dt><dd th:text="${o.physician.name}"></dd>
             <dt>Doctor's note</dt><dd th:text="${o.providerNote != null} ? ${o.providerNote} : (${o.reviewedAt != null} ? 'Reviewed, no note.' : 'Your doctor has not reviewed this result yet.')"></dd>

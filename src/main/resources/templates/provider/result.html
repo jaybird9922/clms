@@ -12,7 +12,7 @@
         <dl class="details">
             <dt>Result</dt><dd th:text="${o.resultValue != null} ? ${o.resultValue} + ' ' + ${o.testType.units} : 'No result yet'"></dd>
             <dt>Normal range</dt><dd th:text="${o.testType.normalRange} + ' ' + ${o.testType.units}"></dd>
-            <dt>Interpretation</dt><dd th:text="${o.resultFlag != ''} ? ${o.resultFlag} : '-'"></dd>
+            <dt>Interpretation</dt><dd><span class="pill" th:if="${o.resultFlag != ''}" th:classappend="${o.resultFlag == 'Normal'} ? 'ok' : 'bad'" th:text="${o.resultFlag}"></span><span th:if="${o.resultFlag == ''}">-</span></dd>
             <dt>Status</dt><dd th:text="${o.status.name() == 'VALIDATED'} ? 'Final (validated by the lab)' : ${o.status.displayName}"></dd>
             <dt>Sample</dt><dd th:text="${o.testType.sampleType} + ', ' + (${o.sampleId} ?: 'not collected')"></dd>
             <dt>Collected</dt><dd th:text="${o.collectedAt != null} ? ${#temporals.format(o.collectedAt, 'MM/dd/yyyy h:mm a')} : '-'"></dd>
@@ -27,7 +27,7 @@
             <tr th:each="h : ${history}">
                 <td th:text="${#temporals.format(h.resultsReceivedAt, 'MM/dd/yyyy')}"></td>
                 <td th:text="${h.resultValue} + ' ' + ${h.testType.units}"></td>
-                <td th:text="${h.resultFlag}"></td>
+                <td><span class="pill" th:if="${h.resultFlag != ''}" th:classappend="${h.resultFlag == 'Normal'} ? 'ok' : 'bad'" th:text="${h.resultFlag}"></span></td>
             </tr>
             </tbody>
         </table>

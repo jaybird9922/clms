@@ -18,7 +18,8 @@
             <td><span class="id" th:text="${u.username}"></span></td>
             <td><span class="tag" th:text="${u.role.displayName}"></span></td>
             <td th:text="${u.email}"></td>
-            <td th:text="${!u.active} ? 'Inactive' : (${u.locked} ? 'Locked' : (${u.mustChangePassword} ? 'Waiting for first sign-in' : 'Active'))"></td>
+            <td><span class="pill" th:classappend="${!u.active or u.locked} ? 'bad' : (${u.mustChangePassword} ? 'warn' : 'ok')"
+                      th:text="${!u.active} ? 'Inactive' : (${u.locked} ? 'Locked' : (${u.mustChangePassword} ? 'Waiting for first sign-in' : 'Active'))"></span></td>
             <td class="right actions-cell">
                 <form th:if="${u.locked}" th:action="@{/staff/{id}/unlock(id=${u.id})}" method="post" class="inline">
                     <button class="btn small">Unlock</button>

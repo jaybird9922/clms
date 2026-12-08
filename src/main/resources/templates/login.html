@@ -1,10 +1,15 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Sign in')}"></head>
-<body class="signin">
+<body class="signin gridpaper">
+<svg th:replace="~{fragments/icons :: sprite}"></svg>
+<header class="signin-top">
+    <span class="wordmark"><svg class="logo-drop" aria-hidden="true"><use href="#i-drop"/></svg>dijla</span>
+</header>
 <main class="signin-box">
-    <p class="wordmark">CLMS</p>
-    <p class="notice" th:if="${error}" th:text="${error}" role="alert"></p>
+    <h1>Sign in</h1>
+    <p class="muted">Welcome to Dijla Clinical Laboratory.</p>
+    <p class="notice bad" th:if="${error}" th:text="${error}" role="alert"></p>
     <form th:action="@{/login}" method="post" class="form">
         <label for="username">Username</label>
         <input id="username" name="username" th:value="${username}" autocomplete="username"

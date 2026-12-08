@@ -1,4 +1,4 @@
-# CLMS — Clinical Laboratory Management System
+# Dijla — Clinical Laboratory Management System (CLMS)
 
 SFWE 403 semester project · Team SXFT15 · Sarah Al Janabi, Jay Schraml
 
@@ -87,7 +87,7 @@ Activity log · Lab info
 |---|---|
 | Language | Java 17 or newer |
 | Framework | Spring Boot 3.5 (Spring MVC, Spring Data JPA, Bean Validation) |
-| UI | Thymeleaf server-rendered HTML, custom CSS, Open Sans |
+| UI | Thymeleaf server-rendered HTML, custom CSS (Dijla style), Nunito / Gowun Batang / Jua |
 | Database | PostgreSQL 16 (H2 in-memory for tests) |
 | ORM | Hibernate / JPA |
 | Security | Salted PBKDF2-SHA256 password hashes, session sign-in, lockout after 5 failures |
@@ -98,9 +98,12 @@ Activity log · Lab info
 
 ## Visual design
 
-Neutral and quiet: gray rules, no status colors, no bold weights, one accent color for
-primary buttons. The typeface is Open Sans (self-hosted, SIL OFL), the base font of the
-CMS design system used by HealthCare.gov and Medicare.gov.
+Carried over from the Dijla front-end demo: a cherry and pink stationery palette, a pink
+top bar with a scalloped edge and the "dijla" blood-drop logo, hand-drawn menu icons,
+rounded panels, pill-shaped "jelly" buttons, and colored status pills (pending, collected,
+completed, validated; normal or outside the range; ready, expiring, low, expired).
+Type: Nunito for text, Gowun Batang for headings, Jua for the logo and big numbers.
+All fonts are self-hosted (SIL OFL) so the app works offline.
 
 ## Requirements (ConOps section 6)
 

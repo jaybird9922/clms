@@ -19,7 +19,7 @@
             <tr th:each="o : ${toReview}">
                 <td><a th:href="@{/provider/results/{id}(id=${o.id})}" th:text="${o.patient.fullName}"></a></td>
                 <td th:text="${o.testType.name}"></td>
-                <td th:text="${o.resultValue} + ' ' + ${o.testType.units} + ' (' + ${o.resultFlag} + ')'"></td>
+                <td><span th:text="${o.resultValue} + ' ' + ${o.testType.units}"></span> <span class="pill" th:if="${o.resultFlag != ''}" th:classappend="${o.resultFlag == 'Normal'} ? 'ok' : 'bad'" th:text="${o.resultFlag}"></span></td>
                 <td th:text="${o.status.displayName}"></td>
                 <td th:text="${#temporals.format(o.resultsReceivedAt, 'MM/dd/yyyy h:mm a')}"></td>
             </tr>
@@ -50,7 +50,7 @@
             <tr th:each="o : ${reviewed}">
                 <td><a th:href="@{/provider/results/{id}(id=${o.id})}" th:text="${o.patient.fullName}"></a></td>
                 <td th:text="${o.testType.name}"></td>
-                <td th:text="${o.resultValue} + ' ' + ${o.testType.units} + ' (' + ${o.resultFlag} + ')'"></td>
+                <td><span th:text="${o.resultValue} + ' ' + ${o.testType.units}"></span> <span class="pill" th:if="${o.resultFlag != ''}" th:classappend="${o.resultFlag == 'Normal'} ? 'ok' : 'bad'" th:text="${o.resultFlag}"></span></td>
                 <td th:text="${#temporals.format(o.reviewedAt, 'MM/dd/yyyy')}"></td>
             </tr>
             <tr th:if="${reviewed.isEmpty()}"><td colspan="4" class="muted center">No reviewed results yet.</td></tr>
