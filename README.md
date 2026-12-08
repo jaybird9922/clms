@@ -85,7 +85,7 @@ Activity log · Lab info
 
 | Area | Choice |
 |---|---|
-| Language | Java 21 |
+| Language | Java 17 or newer |
 | Framework | Spring Boot 3.5 (Spring MVC, Spring Data JPA, Bean Validation) |
 | UI | Thymeleaf server-rendered HTML, custom CSS, Open Sans |
 | Database | PostgreSQL 16 (H2 in-memory for tests) |
