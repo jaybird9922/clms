@@ -144,5 +144,19 @@ All fonts are self-hosted (SIL OFL) so the app works offline.
 | 6.6.3 | Generate and print receipts | Receipt page › Print receipt |
 | 6.6.4 | Cash, debit and credit | Point of sale › Payment method |
 
+## AI assistance
+
+Parts of this codebase were generated with **Claude (Anthropic)**, an AI coding assistant.
+
+- **What was AI-generated:** most of the Java source (`src/main/java`), the JUnit tests
+  (`src/test/java`), the Thymeleaf templates, `app.css`, `pos.js`, and this README were
+  drafted with Claude, working from the team's ConOps/SRS requirements and the Dijla
+  front-end demo.
+- **How it is marked:** every Java file starts with a header comment noting AI
+  generation; `app.css` and `pos.js` carry a one-line note. Every commit made with
+  Claude's help has a `Co-Authored-By: Claude` trailer in the Git history.
+- **Team responsibility:** the team set the requirements, architecture and visual
+  direction, reviewed the generated code, and ran the tests.
+
 The lockout email (6.2.6) is recorded with the manager's address and shown on the manager's
 worklist; connecting a mail server would only change `NotificationService.emailManagers`.
