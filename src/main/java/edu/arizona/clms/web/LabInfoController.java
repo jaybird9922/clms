@@ -1,3 +1,7 @@
+/*
+ * Portions of this file were generated with Claude (Anthropic), an AI assistant,
+ * and integrated into the project by the SXFT15 team. See README.md, "AI assistance".
+ */
 package edu.arizona.clms.web;
 
 import edu.arizona.clms.model.LabInfo;
@@ -12,6 +16,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/** Shows lab information to everyone and lets the manager edit it. */
 @Controller
 @RequestMapping("/lab")
 public class LabInfoController {

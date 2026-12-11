@@ -1,3 +1,4 @@
+// Portions of this file were generated with Claude (Anthropic), an AI assistant. See README.md.
 // Point of sale: running total and the on-screen signature pad (SRS 6.6.2).
 (function () {
     var picks = document.querySelectorAll('.pick');

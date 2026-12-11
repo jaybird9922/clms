@@ -1,3 +1,7 @@
+/*
+ * Portions of this file were generated with Claude (Anthropic), an AI assistant,
+ * and integrated into the project by the SXFT15 team. See README.md, "AI assistance".
+ */
 package edu.arizona.clms.web;
 
 import edu.arizona.clms.service.AccessDeniedException;
@@ -8,6 +12,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
+/** Turns access-denied and not-found errors into a friendly error page. */
 @ControllerAdvice
 public class GlobalExceptionHandler {
 

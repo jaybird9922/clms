@@ -1,3 +1,7 @@
+/*
+ * Portions of this file were generated with Claude (Anthropic), an AI assistant,
+ * and integrated into the project by the SXFT15 team. See README.md, "AI assistance".
+ */
 package edu.arizona.clms.service;
 
 import edu.arizona.clms.model.LabInfo;
@@ -6,6 +10,7 @@ import edu.arizona.clms.repository.LabInfoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Reads and updates the single lab information record (SRS 6.1.1) and logs each change. */
 @Service
 public class LabInfoService {
 

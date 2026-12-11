@@ -1,3 +1,7 @@
+/*
+ * Portions of this file were generated with Claude (Anthropic), an AI assistant,
+ * and integrated into the project by the SXFT15 team. See README.md, "AI assistance".
+ */
 package edu.arizona.clms.repository;
 
 import edu.arizona.clms.model.OrderStatus;
@@ -8,6 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+/** Data access for test orders by status, patient, physician, sample ID and date. */
 public interface TestOrderRepository extends JpaRepository<TestOrder, Long> {
     List<TestOrder> findAllByOrderByReportDateDesc();
     List<TestOrder> findByStatusOrderByReportDateAsc(OrderStatus status);
