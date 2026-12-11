@@ -49,6 +49,17 @@ To reset it: `docker compose down -v`.
 New accounts get a temporary password and must create their own at first sign-in.
 Five wrong passwords lock an account; only the manager can unlock it.
 
+### Database login
+
+| Database | Host / URL | Database name | Username | Password |
+|---|---|---|---|---|
+| PostgreSQL (Docker) | `localhost:5434` from your machine; `db:5432` inside Docker | `clmsdb` | `clms` | `clms` |
+| H2 (tests only) | `jdbc:h2:mem:clmstest` (in memory) | `clmstest` | `sa` | *(empty)* |
+
+To open the Postgres database from a terminal: `docker compose exec db psql -U clms -d clmsdb`.
+The app reads `DB_URL`, `DB_USER` and `DB_PASSWORD` from the environment and falls back
+to the values above.
+
 ## Architecture
 
 Client-server web application with a three-layer backend.
